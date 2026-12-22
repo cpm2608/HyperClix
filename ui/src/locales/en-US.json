@@ -166,6 +166,8 @@
   "clipboard.sessionHistory": "Session history ({count})",
   "clipboard.empty": "No sync history yet",
   "clipboard.resend": "Resend",
+  "clipboard.clearHistory": "Clear history",
+  "clipboard.deleteEntry": "Delete entry",
 
   "camera.openPreview": "Start Preview",
   "camera.lens": "Camera",

@@ -108,6 +108,8 @@ interface AppStore {
   toggleCallMicMute: (deviceId: string) => void;
   transferCallToPhone: (deviceId: string) => void;
   pushClipboardEntry: (entry: ClipboardHistoryEntry) => void;
+  removeClipboardEntry: (index: number) => void;
+  clearClipboardHistory: () => void;
   applyRelaySignal: (signal: RelaySignalDto) => void;
 
   refreshAccounts: () => Promise<{ list: AccountSummary[]; current: AccountSummary | null }>;
@@ -151,6 +153,43 @@ interface AppStore {
 }
 
 const notify = (kind: 'info' | 'error', text: string) => useLiveStore.getState().notify(kind, text);
+
+const CLIPBOARD_HISTORY_KEY = 'hyperclix:clipboardHistory:v1';
+
+function loadPersistedClipboard(): ClipboardHistoryEntry[] {
+  try {
+    const raw = window.localStorage.getItem(CLIPBOARD_HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(0, 50) : [];
+  } catch {
+    return [];
+  }
+}
+
+function savePersistedClipboard(entries: ClipboardHistoryEntry[]) {
+  try {
+    window.localStorage.setItem(CLIPBOARD_HISTORY_KEY, JSON.stringify(entries.slice(0, 50)));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function mergeClipboardHistory(
+  live: ClipboardHistoryEntry[],
+  saved: ClipboardHistoryEntry[],
+): ClipboardHistoryEntry[] {
+  const seen = new Set<string>();
+  const out: ClipboardHistoryEntry[] = [];
+  for (const item of [...live, ...saved]) {
+    const key = `${item.timestamp_ms}:${item.direction}:${item.device_id ?? ''}:${item.content.text ?? ''}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  out.sort((a, b) => b.timestamp_ms - a.timestamp_ms);
+  return out.slice(0, 50);
+}
 
 // Serialize all config saves so concurrent connects, bootstrap migration, and settings edits
 // always patch the latest persisted AppConfig without clobbering each other.
@@ -246,7 +285,7 @@ export const useAppStore = create<AppStore>((set, get) => {
     appsLoadingByDevice: {},
     relayByDevice: {},
     callsByDevice: {},
-    clipboardHistory: [],
+    clipboardHistory: loadPersistedClipboard(),
     receivedDir: '',
     qrModalOpen: false,
     reconnectPrompts: {},
@@ -397,7 +436,23 @@ export const useAppStore = create<AppStore>((set, get) => {
     },
 
     pushClipboardEntry: (entry) =>
-      set((s) => ({ clipboardHistory: [entry, ...s.clipboardHistory].slice(0, 30) })),
+      set((s) => {
+        const next = [entry, ...s.clipboardHistory].slice(0, 50);
+        savePersistedClipboard(next);
+        return { clipboardHistory: next };
+      }),
+
+    removeClipboardEntry: (index) =>
+      set((s) => {
+        const next = s.clipboardHistory.filter((_, i) => i !== index);
+        savePersistedClipboard(next);
+        return { clipboardHistory: next };
+      }),
+
+    clearClipboardHistory: () => {
+      savePersistedClipboard([]);
+      set({ clipboardHistory: [] });
+    },
 
     applyRelaySignal: (signal) => {
       const { device_id, event: ev } = signal;
@@ -482,13 +537,15 @@ export const useAppStore = create<AppStore>((set, get) => {
         prevSelected && sessionsMap[prevSelected]
           ? prevSelected
           : sessionList[0]?.device_id ?? null;
+      const mergedHistory = mergeClipboardHistory(clipboardHistory, loadPersistedClipboard());
+      savePersistedClipboard(mergedHistory);
       set({
         sessions: sessionsMap,
         selectedDeviceId,
         dashboardMode: selectedDeviceId ? 'device' : 'connect',
         receivedDir,
         relayByDevice,
-        clipboardHistory,
+        clipboardHistory: mergedHistory,
         callsByDevice,
       });
       syncKnownDevices(sessionList);

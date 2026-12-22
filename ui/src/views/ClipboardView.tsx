@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileText, Send } from 'lucide-react';
+import { FileText, Send, Trash2 } from 'lucide-react';
 import type { ClipboardHistoryEntry, SessionSummary } from '../lib/api';
 import { WindowControls } from '../components/WindowControls';
 import { Switch } from '../components/SettingToggleRow';
@@ -13,6 +13,8 @@ interface ClipboardViewProps {
   history: ClipboardHistoryEntry[];
   onToggle: (deviceId: string, enabled: boolean) => void;
   onSendText: (deviceId: string, text: string) => void;
+  onRemoveEntry: (index: number) => void;
+  onClearHistory: () => void;
 }
 
 export function ClipboardView({
@@ -21,6 +23,8 @@ export function ClipboardView({
   history,
   onToggle,
   onSendText,
+  onRemoveEntry,
+  onClearHistory,
 }: ClipboardViewProps) {
   const { t, locale } = useI18n();
   const [draft, setDraft] = useState('');
@@ -143,8 +147,21 @@ export function ClipboardView({
 
         {/* Session History */}
         <div className="space-y-2 flex-1">
-          <div className="text-[11px] font-medium" style={{ color: 'var(--hc-text-subtle)' }}>
-            {t('clipboard.sessionHistory', { count: history.length })}
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-[11px] font-medium" style={{ color: 'var(--hc-text-subtle)' }}>
+              {t('clipboard.sessionHistory', { count: history.length })}
+            </div>
+            {history.length > 0 && (
+              <button
+                type="button"
+                onClick={onClearHistory}
+                className="ln-btn-sec px-2 py-0.5 text-[11px] flex items-center gap-1"
+                style={{ color: 'var(--hc-danger)' }}
+              >
+                <Trash2 size={11} />
+                <span>{t('clipboard.clearHistory')}</span>
+              </button>
+            )}
           </div>
           {history.length === 0 ? (
             <div
@@ -192,6 +209,15 @@ export function ClipboardView({
                         {t('clipboard.resend')}
                       </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => onRemoveEntry(idx)}
+                      className="ln-icon-btn"
+                      title={t('clipboard.deleteEntry')}
+                      aria-label={t('clipboard.deleteEntry')}
+                    >
+                      <Trash2 size={12} />
+                    </button>
                   </div>
                 </div>
                 {entry.content.text && (

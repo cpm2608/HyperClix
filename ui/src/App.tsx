@@ -256,6 +256,8 @@ function MainApp() {
     openRelay,
     toggleClipboard,
     sendClipboardText,
+    removeClipboardEntry,
+    clearClipboardHistory,
     openCamera,
     switchAccount,
     refreshCert,
@@ -381,6 +383,8 @@ function MainApp() {
           history={clipboardHistory}
           onToggle={toggleClipboard}
           onSendText={sendClipboardText}
+          onRemoveEntry={removeClipboardEntry}
+          onClearHistory={clearClipboardHistory}
         />
       )}
 

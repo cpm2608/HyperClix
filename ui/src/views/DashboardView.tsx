@@ -12,6 +12,7 @@ import { NearbyDiscoveryCard } from './dashboard/NearbyDiscoveryCard';
 import { ConnectedSessionCard } from './dashboard/ConnectedSessionCard';
 import { CallQuickCard } from './dashboard/CallQuickCard';
 import { DeviceControlsCard } from './dashboard/DeviceControlsCard';
+import { DeviceSpecsCard } from './dashboard/DeviceSpecsCard';
 import { QuickFeatureCards } from './dashboard/QuickFeatureCards';
 
 export function DashboardView() {
@@ -59,6 +60,7 @@ export function DashboardView() {
     })),
   );
   const {
+    setActiveTab,
     setDashboardMode,
     selectDevice,
     selectWifi,
@@ -290,6 +292,11 @@ export function DashboardView() {
         )}
 
         <DeviceControlsCard peerIp={activeSession.peer_ip} />
+
+        <DeviceSpecsCard
+          session={activeSession}
+          onOpenAdb={() => setActiveTab('adb')}
+        />
 
         <QuickFeatureCards
           receivedDir={receivedDir}

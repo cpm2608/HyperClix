@@ -190,6 +190,229 @@ pub(crate) async fn adb_package_action(
     run_adb(&args).await
 }
 
+#[derive(Clone, Debug, Serialize)]
+pub struct AdbDeviceSpecsDto {
+    pub adb_connected: bool,
+    pub serial: Option<String>,
+    pub brand: Option<String>,
+    pub model: Option<String>,
+    pub processor: Option<String>,
+    pub ram: Option<String>,
+    pub storage: Option<String>,
+    pub android_version: Option<String>,
+    pub hyperos_version: Option<String>,
+    pub rom_region: Option<String>,
+    pub xiaomi_account: Option<String>,
+    pub google_account: Option<String>,
+    pub developer_mode: Option<bool>,
+}
+
+fn non_empty(s: &str) -> Option<String> {
+    let t = s.trim();
+    (!t.is_empty() && t != "unknown" && t != "null").then(|| t.to_owned())
+}
+
+fn detect_rom_region(incremental: &str) -> Option<String> {
+    let upper = incremental.trim().to_ascii_uppercase();
+    // Standard Xiaomi/HyperOS build code contains a 2-letter region before XM (e.g. XPMMIXM -> MI)
+    let bytes = upper.as_bytes();
+    if let Some(pos) = upper.find("XM")
+        && pos >= 2
+    {
+        let code = std::str::from_utf8(&bytes[pos - 2..pos]).ok()?;
+        let label = match code {
+            "CN" => "China (CN)",
+            "MI" => "Global (MI)",
+            "EU" => "Europa / EEA (EU)",
+            "IN" => "India (IN)",
+            "RU" => "Rusia (RU)",
+            "TW" => "Taiwán (TW)",
+            "TR" => "Turquía (TR)",
+            "ID" => "Indonesia (ID)",
+            "JP" => "Japón (JP)",
+            _ => return Some(format!("Otro ({code})")),
+        };
+        return Some(label.to_owned());
+    }
+    None
+}
+
+fn normalize_brand(raw_brand: &str, model: &str) -> String {
+    let combined = format!("{raw_brand} {model}").to_ascii_uppercase();
+    if combined.contains("POCO") {
+        "POCO".to_owned()
+    } else if combined.contains("REDMI") {
+        "Redmi".to_owned()
+    } else {
+        "Xiaomi".to_owned()
+    }
+}
+
+fn format_kb_to_gb(kb_str: &str) -> Option<String> {
+    let kb: f64 = kb_str.trim().parse().ok()?;
+    if kb <= 0.0 {
+        return None;
+    }
+    let gb = kb / (1024.0 * 1024.0);
+    Some(format!("{gb:.1} GB"))
+}
+
+fn extract_account_email(dumpsys: &str, account_type: &str) -> Option<String> {
+    let needle = format!("type={account_type}");
+    for line in dumpsys.lines() {
+        if !line.contains(&needle) {
+            continue;
+        }
+        if let Some(start) = line.find("name=") {
+            let rest = &line[start + 5..];
+            let email = rest.split([',', '}', ' ']).next().unwrap_or("").trim();
+            if !email.is_empty() {
+                return Some(email.to_owned());
+            }
+        }
+    }
+    None
+}
+
+#[tauri::command]
+pub(crate) async fn adb_device_specs(
+    peer_ip: Option<String>,
+) -> Result<AdbDeviceSpecsDto, String> {
+    let status = adb_status().await?;
+    if !status.available {
+        return Ok(AdbDeviceSpecsDto {
+            adb_connected: false,
+            serial: None,
+            brand: None,
+            model: None,
+            processor: None,
+            ram: None,
+            storage: None,
+            android_version: None,
+            hyperos_version: None,
+            rom_region: None,
+            xiaomi_account: None,
+            google_account: None,
+            developer_mode: None,
+        });
+    }
+    let Some(serial) = status
+        .devices
+        .iter()
+        .find(|d| {
+            d.state == "device"
+                && peer_ip
+                    .as_deref()
+                    .is_some_and(|ip| !ip.is_empty() && d.serial.starts_with(ip))
+        })
+        .or_else(|| status.devices.iter().find(|d| d.state == "device"))
+        .map(|d| d.serial.clone())
+    else {
+        return Ok(AdbDeviceSpecsDto {
+            adb_connected: false,
+            serial: None,
+            brand: None,
+            model: None,
+            processor: None,
+            ram: None,
+            storage: None,
+            android_version: None,
+            hyperos_version: None,
+            rom_region: None,
+            xiaomi_account: None,
+            google_account: None,
+            developer_mode: None,
+        });
+    };
+
+    let script = concat!(
+        "echo BRAND=$(getprop ro.product.brand);",
+        "echo MARKET=$(getprop ro.product.marketname);",
+        "echo MODEL=$(getprop ro.product.model);",
+        "echo SOC_MFG=$(getprop ro.soc.manufacturer);",
+        "echo SOC=$(getprop ro.soc.model);",
+        "echo HW=$(getprop ro.hardware);",
+        "echo ANDROID=$(getprop ro.build.version.release);",
+        "echo HYPEROS=$(getprop ro.mi.os.version.name);",
+        "echo INCR=$(getprop ro.build.version.incremental);",
+        "echo DEV=$(settings get global development_settings_enabled);",
+        "echo MEM_KB=$(awk '/MemTotal/{print $2}' /proc/meminfo);",
+        "echo STORAGE=$(df -h /data 2>/dev/null | awk 'NR==2{print $2\" (\"$4\" libre)\"}');",
+        "echo '---ACCOUNTS---';",
+        "dumpsys account 2>/dev/null | grep -E 'Account \\{name=' | head -n 40"
+    );
+    let out = run_adb(&["-s", &serial, "shell", script]).await?;
+
+    let mut kv = std::collections::HashMap::<String, String>::new();
+    let mut accounts_buf = String::new();
+    let mut in_accounts = false;
+    for line in out.lines() {
+        if line.trim() == "---ACCOUNTS---" {
+            in_accounts = true;
+            continue;
+        }
+        if in_accounts {
+            accounts_buf.push_str(line);
+            accounts_buf.push('\n');
+        } else if let Some((k, v)) = line.split_once('=') {
+            kv.insert(k.trim().to_owned(), v.trim().to_owned());
+        }
+    }
+
+    let raw_brand = kv.get("BRAND").map(String::as_str).unwrap_or_default();
+    let market = kv.get("MARKET").and_then(|s| non_empty(s));
+    let raw_model = kv.get("MODEL").and_then(|s| non_empty(s));
+    let display_model = market.or(raw_model);
+    let brand = normalize_brand(raw_brand, display_model.as_deref().unwrap_or_default());
+
+    let soc_mfg = kv.get("SOC_MFG").and_then(|s| non_empty(s));
+    let soc = kv
+        .get("SOC")
+        .and_then(|s| non_empty(s))
+        .or_else(|| kv.get("HW").and_then(|s| non_empty(s)));
+    let processor = match (soc_mfg, soc) {
+        (Some(m), Some(s)) if !s.to_ascii_lowercase().contains(&m.to_ascii_lowercase()) => {
+            Some(format!("{m} {s}"))
+        }
+        (_, Some(s)) => Some(s),
+        (Some(m), None) => Some(m),
+        _ => None,
+    };
+
+    let incr = kv.get("INCR").map(String::as_str).unwrap_or_default();
+    let rom_region = detect_rom_region(incr);
+    let hyperos_raw = kv.get("HYPEROS").and_then(|s| non_empty(s));
+    let hyperos_version = match (hyperos_raw, non_empty(incr)) {
+        (Some(h), Some(i)) => Some(format!("{h} ({i})")),
+        (Some(h), None) => Some(h),
+        (None, Some(i)) => Some(i),
+        _ => None,
+    };
+
+    let ram = kv.get("MEM_KB").and_then(|s| format_kb_to_gb(s));
+    let storage = kv.get("STORAGE").and_then(|s| non_empty(s));
+    let android_version = kv.get("ANDROID").and_then(|s| non_empty(s));
+    let dev_mode = kv.get("DEV").map(|v| v.trim() == "1");
+    let xiaomi_account = extract_account_email(&accounts_buf, "com.xiaomi");
+    let google_account = extract_account_email(&accounts_buf, "com.google");
+
+    Ok(AdbDeviceSpecsDto {
+        adb_connected: true,
+        serial: Some(serial),
+        brand: Some(brand),
+        model: display_model,
+        processor,
+        ram,
+        storage,
+        android_version,
+        hyperos_version,
+        rom_region,
+        xiaomi_account,
+        google_account,
+        developer_mode: dev_mode,
+    })
+}
+
 #[tauri::command]
 pub(crate) async fn adb_device_control(
     action: String,

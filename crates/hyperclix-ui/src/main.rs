@@ -127,6 +127,7 @@ fn main() {
             commands::adb_disconnect_wifi,
             commands::adb_list_packages,
             commands::adb_package_action,
+            commands::adb_device_specs,
             commands::adb_device_control,
             commands::check_environment,
             commands::get_logs_dir,

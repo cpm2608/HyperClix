@@ -381,5 +381,21 @@
   "controls.ring": "Hacer sonar",
   "controls.ringSent": "Alerta enviada al dispositivo",
   "controls.findGps": "Buscar por GPS",
-  "controls.findGpsHint": "Abrir Buscar dispositivo en Xiaomi Cloud (mapa GPS en vivo, sonar al máximo y bloqueo remoto)"
+  "controls.findGpsHint": "Abrir Buscar dispositivo en Xiaomi Cloud (mapa GPS en vivo, sonar al máximo y bloqueo remoto)",
+
+  "specs.title": "Especificaciones del dispositivo",
+  "specs.connectAdbBtn": "Conectar ADB",
+  "specs.adbHint": "Conecta el equipo en Herramientas ADB para leer RAM, almacenamiento, procesador, versiones del SO, cuentas y estado del Modo Desarrollador.",
+  "specs.model": "Modelo (Marca)",
+  "specs.processor": "Procesador",
+  "specs.ram": "RAM",
+  "specs.storage": "Memoria interna",
+  "specs.android": "Versión de Android",
+  "specs.hyperos": "Versión de HyperOS",
+  "specs.region": "Versión / Región ROM",
+  "specs.xiaomiAccount": "Correo Cuenta Xiaomi",
+  "specs.googleAccount": "Correo Cuenta Google (principal)",
+  "specs.devMode": "Modo desarrollador",
+  "specs.devModeOn": "Activado",
+  "specs.devModeOff": "Desactivado"
 }

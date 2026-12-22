@@ -76,8 +76,6 @@ export const api = {
     action: 'vol_up' | 'vol_down' | 'vol_mute' | 'ring',
     peerIp?: string | null,
   ) => invoke<string>('adb_device_control', { action, peerIp: peerIp ?? null }),
-  adbDeviceSpecs: (peerIp?: string | null) =>
-    invoke<AdbDeviceSpecsDto>('adb_device_specs', { peerIp: peerIp ?? null }),
   checkEnvironment: () => invoke<FullEnvCheck>('check_environment'),
   getLogsDir: () => invoke<string>('get_logs_dir'),
   getRecentLogs: () => invoke<LogEntryDto[]>('get_recent_logs'),
@@ -286,22 +284,6 @@ export type AdbStatusDto = {
 export type AdbPackageDto = {
   package: string;
   state: 'enabled' | 'disabled' | 'uninstalled';
-};
-
-export type AdbDeviceSpecsDto = {
-  adb_connected: boolean;
-  serial: string | null;
-  brand: string | null;
-  model: string | null;
-  processor: string | null;
-  ram: string | null;
-  storage: string | null;
-  android_version: string | null;
-  hyperos_version: string | null;
-  rom_region: string | null;
-  xiaomi_account: string | null;
-  google_account: string | null;
-  developer_mode: boolean | null;
 };
 
 export function formatBytes(bytes: number): string {

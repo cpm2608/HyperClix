@@ -381,21 +381,5 @@
   "controls.ring": "响铃",
   "controls.ringSent": "已向设备发送提示",
   "controls.findGps": "GPS 查找",
-  "controls.findGpsHint": "打开小米云服务查找设备（实时 GPS 地图、最大音量响铃、远程锁定）",
-
-  "specs.title": "设备规格信息",
-  "specs.connectAdbBtn": "连接 ADB",
-  "specs.adbHint": "在 ADB 工具中连接设备后，可读取处理器、内存、存储、系统版本、账号邮箱及开发者模式状态。",
-  "specs.model": "型号（品牌）",
-  "specs.processor": "处理器",
-  "specs.ram": "运行内存 (RAM)",
-  "specs.storage": "机身存储",
-  "specs.android": "Android 版本",
-  "specs.hyperos": "HyperOS 版本",
-  "specs.region": "ROM 区域版本",
-  "specs.xiaomiAccount": "小米账号邮箱",
-  "specs.googleAccount": "Google 主账号邮箱",
-  "specs.devMode": "开发者模式",
-  "specs.devModeOn": "已开启",
-  "specs.devModeOff": "已关闭"
+  "controls.findGpsHint": "打开小米云服务查找设备（实时 GPS 地图、最大音量响铃、远程锁定）"
 }

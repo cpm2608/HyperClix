@@ -381,21 +381,5 @@
   "controls.ring": "Ring phone",
   "controls.ringSent": "Alert sent to device",
   "controls.findGps": "Find by GPS",
-  "controls.findGpsHint": "Open Xiaomi Cloud Find Device (live GPS map, max-volume ring, remote lock)",
-
-  "specs.title": "Device Specifications",
-  "specs.connectAdbBtn": "Connect ADB",
-  "specs.adbHint": "Connect in ADB Tools to read RAM, storage, processor, OS versions, accounts, and Developer Mode status.",
-  "specs.model": "Model (Brand)",
-  "specs.processor": "Processor",
-  "specs.ram": "RAM",
-  "specs.storage": "Internal Storage",
-  "specs.android": "Android Version",
-  "specs.hyperos": "HyperOS Version",
-  "specs.region": "ROM Region",
-  "specs.xiaomiAccount": "Xiaomi Account Email",
-  "specs.googleAccount": "Google Account Email",
-  "specs.devMode": "Developer Mode",
-  "specs.devModeOn": "Enabled",
-  "specs.devModeOff": "Disabled"
+  "controls.findGpsHint": "Open Xiaomi Cloud Find Device (live GPS map, max-volume ring, remote lock)"
 }

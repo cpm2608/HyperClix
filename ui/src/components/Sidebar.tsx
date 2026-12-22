@@ -5,7 +5,6 @@ import {
   ChevronDown,
   Clipboard,
   FileUp,
-  Globe,
   Plus,
   RefreshCw,
   Search,
@@ -20,7 +19,6 @@ import {
 import {
   formatLinkBadge,
   type AccountSummary,
-  type RelayStateDto,
   type SessionSummary,
 } from '../lib/api';
 import { useI18n } from '../lib/i18n';
@@ -44,7 +42,6 @@ interface SidebarProps {
   selectedDeviceId: string | null;
   accounts: AccountSummary[];
   activeAccount: AccountSummary | null;
-  relayByDevice: Record<string, RelayStateDto>;
   onSelectDevice: (deviceId: string) => void;
   onAddDevice: () => void;
   onSwitchAccount: (id: string) => void;
@@ -53,7 +50,6 @@ interface SidebarProps {
   onOpenQrLogin: () => void;
   onQuickScan: () => void;
   onQuickMirror: () => void;
-  onOpenRelay: (deviceId: string) => void;
 }
 
 export function Sidebar({
@@ -64,7 +60,6 @@ export function Sidebar({
   selectedDeviceId,
   accounts,
   activeAccount,
-  relayByDevice,
   onSelectDevice,
   onAddDevice,
   onSwitchAccount,
@@ -73,7 +68,6 @@ export function Sidebar({
   onOpenQrLogin,
   onQuickScan,
   onQuickMirror,
-  onOpenRelay,
 }: SidebarProps) {
   const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -100,15 +94,6 @@ export function Sidebar({
     { id: 'camera', label: t('nav.camera'), icon: Camera },
     { id: 'adb', label: t('nav.adb'), icon: Wrench },
   ];
-
-  const activeRelay = selectedDeviceId ? relayByDevice[selectedDeviceId] : undefined;
-  const relayLabel =
-    activeRelay?.app?.name ||
-    (activeRelay?.content && 'Browser' in activeRelay.content
-      ? t('sidebar.relayBrowser')
-      : activeRelay?.content && 'Office' in activeRelay.content
-        ? t('sidebar.relayOffice')
-        : null);
 
   const activeAccountInUse = Boolean(
     activeAccount && sessions.some((s) => s.account_id === activeAccount.id),
@@ -333,18 +318,6 @@ export function Sidebar({
                 </button>
               );
             })}
-
-            {selectedDeviceId && relayLabel && (
-              <button
-                type="button"
-                onClick={() => onOpenRelay(selectedDeviceId)}
-                className="ln-nav"
-                title={t('sidebar.openRelayHint')}
-              >
-                <Globe size={13.5} strokeWidth={1.75} className="opacity-75 shrink-0" />
-                <span className="truncate">{relayLabel}</span>
-              </button>
-            )}
 
             <button
               type="button"

@@ -21,22 +21,32 @@ export function WindowControls({ onBeforeClose }: WindowControlsProps) {
   };
 
   return (
-    <div className="flex items-center gap-0.5 shrink-0">
+    <div className="flex items-center gap-1.5 shrink-0 group/wc px-1">
       <button
         type="button"
         onClick={handleMinimize}
-        className="ln-icon-btn"
+        className="w-3 h-3 rounded-full bg-[#febc2e] border border-[#d89e24]/50 flex items-center justify-center transition-transform active:scale-90"
         title={t('common.minimize')}
+        aria-label={t('common.minimize')}
       >
-        <Minus size={13} strokeWidth={1.9} />
+        <Minus
+          size={8}
+          strokeWidth={2.8}
+          className="text-[#7c4d00] opacity-0 group-hover/wc:opacity-100 transition-opacity"
+        />
       </button>
       <button
         type="button"
         onClick={() => void handleClose()}
-        className="ln-icon-btn"
+        className="w-3 h-3 rounded-full bg-[#ff5f57] border border-[#e0443e]/50 flex items-center justify-center transition-transform active:scale-90"
         title={t('common.closeWindow')}
+        aria-label={t('common.closeWindow')}
       >
-        <X size={13} strokeWidth={1.9} />
+        <X
+          size={8}
+          strokeWidth={2.8}
+          className="text-[#7d0f0a] opacity-0 group-hover/wc:opacity-100 transition-opacity"
+        />
       </button>
     </div>
   );

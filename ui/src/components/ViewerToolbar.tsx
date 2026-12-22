@@ -52,8 +52,8 @@ export function ViewerToolbar({
   const keepImeFocus = (e: React.MouseEvent) => e.preventDefault();
 
   const barClass = isFullscreen
-    ? 'absolute top-2.5 left-1/2 -translate-x-1/2 z-30 w-fit max-w-[calc(100%-24px)] flex items-center justify-between gap-2 px-2 py-1 text-white transition-all duration-200 overflow-hidden rounded-[10px]'
-    : 'relative z-20 h-[34px] shrink-0 w-full flex items-center justify-between gap-1 px-2 text-white bg-[#111317] border-b border-white/10 overflow-hidden select-none';
+    ? 'absolute top-2.5 left-1/2 -translate-x-1/2 z-30 w-fit max-w-[calc(100%-24px)] flex items-center justify-between gap-2 px-2.5 py-1.5 text-white transition-all duration-200 overflow-hidden rounded-[12px]'
+    : 'relative z-20 h-[36px] shrink-0 w-full flex items-center justify-between gap-1 px-2.5 text-white bg-[#1e1e20]/90 backdrop-blur-xl border-b border-white/10 overflow-hidden select-none';
 
   const barStyle = isFullscreen
     ? {

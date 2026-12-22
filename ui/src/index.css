@@ -1,86 +1,87 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   HyperClix Design Tokens — Official Linear Redesign Neutral Ladder
-   Dark:  shell #08090a -> inset #0f1011 -> card #141516 -> hover #191a1c
-   Light: shell #f4f4f5 -> inset #ffffff -> card #fafafa/#ffffff -> hover #f2f2f4
+   HyperClix Design Tokens — macOS / Xiaomi HyperOS Interconnectivity Style
+   Dark:  shell #1e1e20 -> inset #252528 -> card #2c2c30 -> hover #34343a
+   Light: shell #f2f2f7 -> inset #ffffff -> card #ffffff -> hover #f5f5f8
    ============================================================================ */
 
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --hc-shell: #08090a;
-  --hc-shell-rgb: 8, 9, 10;
-  --hc-shell-bg: rgba(8, 9, 10, 1);
-  --hc-inset: #0f1011;
-  --hc-card: #141516;
-  --hc-card-hover: #191a1c;
-  --hc-sub: #0b0c0d;
-  --hc-nav-active: rgba(255, 255, 255, 0.068);
-  --hc-nav-hover: rgba(255, 255, 255, 0.04);
-  --hc-border: rgba(255, 255, 255, 0.062);
-  --hc-border-strong: rgba(255, 255, 255, 0.125);
-  --hc-text: #f7f8f8;
-  --hc-text-muted: #8a8f98;
-  --hc-text-subtle: #62666d;
-  --hc-primary: #5e6ad2;
+  --hc-shell: #1e1e20;
+  --hc-shell-rgb: 30, 30, 32;
+  --hc-shell-bg: rgba(30, 30, 32, 0.96);
+  --hc-inset: #252528;
+  --hc-card: #2c2c30;
+  --hc-card-hover: #34343a;
+  --hc-sub: #1f1f22;
+  --hc-nav-active: rgba(10, 132, 255, 0.22);
+  --hc-nav-hover: rgba(255, 255, 255, 0.06);
+  --hc-border: rgba(255, 255, 255, 0.085);
+  --hc-border-strong: rgba(255, 255, 255, 0.16);
+  --hc-text: #f5f5f7;
+  --hc-text-muted: #a1a1aa;
+  --hc-text-subtle: #71717a;
+  --hc-primary: #0a84ff;
   --hc-on-primary: #ffffff;
-  --hc-success: #34c77b;
-  --hc-success-bg: rgba(52, 199, 123, 0.1);
-  --hc-success-border: rgba(52, 199, 123, 0.22);
-  --hc-warning: #e5a93c;
-  --hc-warning-bg: rgba(229, 169, 60, 0.1);
-  --hc-danger: #eb6f6a;
-  --hc-danger-bg: rgba(235, 111, 106, 0.11);
-  --hc-inset-shadow: 0 0 0 1px rgba(255, 255, 255, 0.065);
-  --hc-card-shadow: none;
-  --hc-popover-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.1);
-  --hc-btn-sec-bg: rgba(255, 255, 255, 0.042);
-  --hc-btn-sec-hover: rgba(255, 255, 255, 0.08);
-  --hc-btn-sec-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --hc-success: #30d158;
+  --hc-success-bg: rgba(48, 209, 88, 0.13);
+  --hc-success-border: rgba(48, 209, 88, 0.28);
+  --hc-warning: #ffd60a;
+  --hc-warning-bg: rgba(255, 214, 10, 0.12);
+  --hc-danger: #ff453a;
+  --hc-danger-bg: rgba(255, 69, 58, 0.14);
+  --hc-inset-shadow: 0 2px 12px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --hc-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  --hc-popover-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --hc-btn-sec-bg: rgba(255, 255, 255, 0.08);
+  --hc-btn-sec-hover: rgba(255, 255, 255, 0.13);
+  --hc-btn-sec-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --hc-shell: #f4f4f5;
-  --hc-shell-rgb: 244, 244, 245;
-  --hc-shell-bg: rgba(244, 244, 245, 1);
+  --hc-shell: #f2f2f7;
+  --hc-shell-rgb: 242, 242, 247;
+  --hc-shell-bg: rgba(242, 242, 247, 0.96);
   --hc-inset: #ffffff;
   --hc-card: #ffffff;
-  --hc-card-hover: #f7f7f8;
-  --hc-sub: #f4f4f5;
+  --hc-card-hover: #f7f7fa;
+  --hc-sub: #f2f2f7;
   --hc-nav-active: #ffffff;
-  --hc-nav-hover: rgba(0, 0, 0, 0.04);
-  --hc-border: rgba(0, 0, 0, 0.075);
-  --hc-border-strong: rgba(0, 0, 0, 0.14);
-  --hc-text: #0f1011;
-  --hc-text-muted: #5c5f66;
-  --hc-text-subtle: #8c8f96;
-  --hc-primary: #5e6ad2;
+  --hc-nav-hover: rgba(0, 0, 0, 0.045);
+  --hc-border: rgba(0, 0, 0, 0.065);
+  --hc-border-strong: rgba(0, 0, 0, 0.12);
+  --hc-text: #1d1d1f;
+  --hc-text-muted: #6e6e73;
+  --hc-text-subtle: #98989d;
+  --hc-primary: #007aff;
   --hc-on-primary: #ffffff;
-  --hc-success: #158f53;
-  --hc-success-bg: #eefaf3;
-  --hc-success-border: rgba(21, 143, 83, 0.22);
-  --hc-warning: #b57b14;
-  --hc-warning-bg: #fef7e8;
-  --hc-danger: #c4362f;
-  --hc-danger-bg: #fdf1f0;
-  --hc-inset-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.075);
-  --hc-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.035);
-  --hc-popover-shadow: 0 16px 36px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --hc-success: #28cd41;
+  --hc-success-bg: #eefbf0;
+  --hc-success-border: rgba(40, 205, 65, 0.28);
+  --hc-warning: #ff9f0a;
+  --hc-warning-bg: #fff8eb;
+  --hc-danger: #ff3b30;
+  --hc-danger-bg: #fff2f1;
+  --hc-inset-shadow: 0 2px 10px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --hc-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.035), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  --hc-popover-shadow: 0 18px 40px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.08);
   --hc-btn-sec-bg: #ffffff;
-  --hc-btn-sec-hover: #f5f5f6;
-  --hc-btn-sec-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --hc-btn-sec-hover: #f2f2f7;
+  --hc-btn-sec-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 html[data-background-blur="true"] {
-  --hc-shell-bg: rgba(var(--hc-shell-rgb), 0.85);
+  --hc-shell-bg: rgba(var(--hc-shell-rgb), 0.78);
 }
 
 /* The root container paints `--hc-shell-bg` in both opaque and translucent
    modes, so the sidebar stays transparent to avoid double-layering alpha. */
 .ln-sidebar {
   background: transparent;
+  backdrop-filter: saturate(180%) blur(20px);
 }
 
 * {
@@ -114,10 +115,10 @@ textarea,
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature Linear outer shell + right floating inset rounded canvas */
+/* macOS / HyperOS outer shell + floating rounded inset canvas */
 .ln-inset {
   background: var(--hc-inset);
-  border-radius: 8px;
+  border-radius: 14px;
   box-shadow: var(--hc-inset-shadow);
   margin: 8px 8px 8px 0;
   overflow: hidden;
@@ -126,9 +127,9 @@ textarea,
 .ln-card {
   background: var(--hc-card);
   border: 1px solid var(--hc-border);
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: var(--hc-card-shadow);
-  transition: background 140ms ease, border-color 140ms ease;
+  transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 
 .ln-card-interactive:hover {
@@ -139,15 +140,15 @@ textarea,
 .ln-sub {
   background: var(--hc-sub);
   border: 1px solid var(--hc-border);
-  border-radius: 6px;
+  border-radius: 9px;
 }
 
 .ln-nav {
-  height: 27px;
-  padding: 0 8px;
-  border-radius: 6px;
-  font-size: 12.5px;
-  font-weight: 450;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 460;
   color: var(--hc-text-muted);
   display: flex;
   align-items: center;
@@ -165,19 +166,19 @@ textarea,
 .ln-nav[data-active="true"] {
   background: var(--hc-nav-active);
   color: var(--hc-text);
-  font-weight: 510;
+  font-weight: 560;
 }
 
 [data-theme="light"] .ln-nav[data-active="true"] {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.065);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.05);
 }
 
 .ln-btn-primary {
-  background: linear-gradient(180deg, #6874e6 0%, #5561cc 100%);
+  background: linear-gradient(180deg, #2b93ff 0%, #007aff 100%);
   color: var(--hc-on-primary);
-  border-radius: 6px;
-  font-weight: 510;
-  box-shadow: 0 1px 2px rgba(45, 55, 145, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border-radius: 9px;
+  font-weight: 540;
+  box-shadow: 0 1px 3px rgba(0, 122, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: filter 120ms ease, transform 100ms ease;
 }
 
@@ -198,8 +199,8 @@ textarea,
   background: var(--hc-btn-sec-bg);
   color: var(--hc-text);
   border: 1px solid var(--hc-border-strong);
-  border-radius: 6px;
-  font-weight: 480;
+  border-radius: 9px;
+  font-weight: 500;
   box-shadow: var(--hc-btn-sec-shadow);
   transition: background 120ms ease, border-color 120ms ease;
 }
@@ -230,8 +231,8 @@ textarea,
 }
 
 .ln-switch {
-  width: 32px;
-  height: 18px;
+  width: 34px;
+  height: 20px;
   border-radius: 9999px;
   background: var(--hc-sub);
   border: 1px solid var(--hc-border-strong);
@@ -246,10 +247,11 @@ textarea,
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 9999px;
-  background: var(--hc-text-muted);
+  background: #ffffff;
+  box-shadow: 0 1px 2.5px rgba(0, 0, 0, 0.22);
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;
 }
 
@@ -270,8 +272,9 @@ textarea,
 
 .ln-popover {
   background: var(--hc-inset);
+  backdrop-filter: saturate(180%) blur(20px);
   border: 1px solid var(--hc-border-strong);
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: var(--hc-popover-shadow);
 }
 

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { openUrl } from '@tauri-apps/plugin-opener';
 import { BellRing, MapPin, Minus, Plus, Volume2, VolumeX } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useI18n } from '../../lib/i18n';
@@ -30,6 +29,15 @@ export function DeviceControlsCard({ peerIp }: DeviceControlsCardProps) {
       setFeedback({ kind: 'err', text: String(err) });
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleFindGps = async () => {
+    setFeedback(null);
+    try {
+      await api.openExternalUrl(XIAOMI_FIND_DEVICE_URL);
+    } catch (err) {
+      setFeedback({ kind: 'err', text: String(err) });
     }
   };
 
@@ -84,7 +92,7 @@ export function DeviceControlsCard({ peerIp }: DeviceControlsCardProps) {
           </button>
           <button
             type="button"
-            onClick={() => void openUrl(XIAOMI_FIND_DEVICE_URL)}
+            onClick={() => void handleFindGps()}
             className="ln-btn-primary px-2.5 py-1 text-xs flex items-center gap-1"
             title={t('controls.findGpsHint')}
           >

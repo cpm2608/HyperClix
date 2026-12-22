@@ -82,6 +82,7 @@ export const api = {
   getLogLevel: () => invoke<string>('get_log_level'),
   setLogLevel: (level: string) => invoke<string>('set_log_level', { level }),
   openDir: (path: string) => invoke<void>('open_dir', { path }),
+  openExternalUrl: (url: string) => invoke<void>('open_external_url', { url }),
 
   listAccounts: () => invoke<AccountSummary[]>('list_accounts'),
   accountInfo: () => invoke<AccountSummary | null>('account_info'),

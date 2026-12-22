@@ -415,6 +415,15 @@ pub(crate) async fn open_dir(path: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub(crate) async fn open_external_url(url: String) -> Result<(), String> {
+    let trimmed = url.trim();
+    if !trimmed.starts_with("https://") && !trimmed.starts_with("http://") {
+        return Err("only http/https URLs are supported".into());
+    }
+    tauri_plugin_opener::open_url(trimmed, None::<&str>).map_err(err_str)
+}
+
+#[tauri::command]
 pub(crate) async fn set_background_blur(app: AppHandle, enabled: bool) -> Result<(), String> {
     let (tx, rx) = tokio::sync::oneshot::channel();
     let app_handle = app.clone();

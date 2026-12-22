@@ -134,6 +134,7 @@ fn main() {
             commands::get_log_level,
             commands::set_log_level,
             commands::open_dir,
+            commands::open_external_url,
             commands::set_background_blur,
             commands::background_blur_supported,
             commands::list_accounts,

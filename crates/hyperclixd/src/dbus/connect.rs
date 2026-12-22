@@ -739,6 +739,7 @@ impl HyperClixDaemon {
             )
             .await
             .map_err(dbus_err)?;
+        let notif_session = session.clone();
         if let Some(u) = inbound_upgrader {
             u.spawn_inbound_handler(session, Duration::from_secs(30));
         }
@@ -770,6 +771,7 @@ impl HyperClixDaemon {
                 "[hyperclixd] auto-enable calling after connect ({device_id}) failed: {err:#}"
             );
         }
+        notif_session.spawn_notification_probe();
         let latest = self
             .state
             .lock()

@@ -5,4 +5,5 @@ pub mod camera;
 pub mod clipboard;
 pub mod desktop;
 pub mod mishare;
+pub mod notifications;
 pub mod relay;

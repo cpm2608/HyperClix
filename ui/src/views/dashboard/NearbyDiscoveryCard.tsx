@@ -1,10 +1,11 @@
 import { ArrowRight, Bluetooth, Check, RefreshCw, Smartphone, Wifi, X } from 'lucide-react';
-import type { SessionSummary } from '../../lib/api';
+import type { SavedDeviceConfig, SessionSummary } from '../../lib/api';
 import type { DiscoveredDevice } from '../../lib/deviceDiscovery';
 import { useI18n } from '../../lib/i18n';
 
 interface NearbyDiscoveryCardProps {
   discovered: DiscoveredDevice[];
+  savedDevices: SavedDeviceConfig[];
   sessions: SessionSummary[];
   scanning: boolean;
   connectingTargets: Record<string, boolean>;
@@ -18,6 +19,32 @@ interface NearbyDiscoveryCardProps {
   onConnectDevice: (dev: DiscoveredDevice) => void;
   onConnectBleLan: (address: string, name?: string) => void;
   onConnectBleP2p: (address: string, name?: string) => void;
+}
+
+function matchSavedDevice(
+  dev: DiscoveredDevice,
+  savedDevices: SavedDeviceConfig[],
+): boolean {
+  return savedDevices.some((saved) => {
+    if (
+      dev.ble?.address &&
+      saved.ble_address &&
+      dev.ble.address.toLowerCase() === saved.ble_address.toLowerCase()
+    ) {
+      return true;
+    }
+    if (dev.lan?.ip && saved.lan_ip && dev.lan.ip === saved.lan_ip) {
+      return true;
+    }
+    if (
+      dev.lan?.instance &&
+      saved.device_id &&
+      dev.lan.instance.toLowerCase() === saved.device_id.toLowerCase()
+    ) {
+      return true;
+    }
+    return false;
+  });
 }
 
 function matchConnectedSession(
@@ -44,6 +71,7 @@ function matchConnectedSession(
 
 export function NearbyDiscoveryCard({
   discovered,
+  savedDevices,
   sessions,
   scanning,
   connectingTargets,
@@ -60,6 +88,7 @@ export function NearbyDiscoveryCard({
 }: NearbyDiscoveryCardProps) {
   const { t } = useI18n();
   const anyConnecting = Object.keys(connectingTargets).length > 0;
+  const visibleDiscovered = discovered.filter((dev) => !matchSavedDevice(dev, savedDevices));
 
   return (
     <>
@@ -95,7 +124,7 @@ export function NearbyDiscoveryCard({
               ? t('dashboard.connecting')
               : scanning
                 ? t('dashboard.scanning')
-                : t('dashboard.nearbyDevices', { count: discovered.length })}
+                : t('dashboard.nearbyDevices', { count: visibleDiscovered.length })}
           </div>
         </div>
 
@@ -123,9 +152,9 @@ export function NearbyDiscoveryCard({
       </div>
 
       {/* Unified Discovered Devices */}
-      {discovered.length > 0 && (
+      {visibleDiscovered.length > 0 && (
         <div className="space-y-2">
-          {discovered.map((dev) => {
+          {visibleDiscovered.map((dev) => {
             const connected = matchConnectedSession(dev, sessions);
             const isConnecting = Boolean(connectingTargets[dev.key]);
             return (

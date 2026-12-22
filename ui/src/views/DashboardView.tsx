@@ -167,6 +167,7 @@ export function DashboardView() {
 
           <NearbyDiscoveryCard
             discovered={discovered}
+            savedDevices={savedDevices}
             sessions={sessionList}
             scanning={scanning}
             connectingTargets={connectingTargets}

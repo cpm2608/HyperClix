@@ -231,6 +231,12 @@
   "settings.updateAvailable": "Update available: v{version}",
   "settings.openRelease": "View Release",
   "settings.updateCheckFailed": "Update check failed: {error}",
+  "settings.installUpdate": "Download & Install",
+  "settings.installingUpdate": "Downloading & installing…",
+  "settings.updateInstallFailed": "Update installation failed: {error}",
+  "settings.updateInstalledRestartPrompt": "Update v{version} installed. Restart HyperClix now?",
+  "settings.restartNow": "Yes, restart",
+  "settings.restartLater": "Later",
 
   "logs.openDir": "Logs Folder",
   "logs.empty": "No logs yet",

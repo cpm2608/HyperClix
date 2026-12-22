@@ -231,6 +231,12 @@
   "settings.updateAvailable": "Actualización disponible: v{version}",
   "settings.openRelease": "Ver versión",
   "settings.updateCheckFailed": "Error al buscar actualizaciones: {error}",
+  "settings.installUpdate": "Descargar e instalar",
+  "settings.installingUpdate": "Descargando e instalando…",
+  "settings.updateInstallFailed": "Error al instalar la actualización: {error}",
+  "settings.updateInstalledRestartPrompt": "Actualización v{version} instalada. ¿Deseas reiniciar HyperClix ahora?",
+  "settings.restartNow": "Sí, reiniciar",
+  "settings.restartLater": "Más tarde",
 
   "logs.openDir": "Carpeta de registros",
   "logs.empty": "Aún no hay registros",

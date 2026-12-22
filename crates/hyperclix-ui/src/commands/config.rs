@@ -12,8 +12,8 @@ use hyperclix_ipc::{LogEntryDto, events};
 use tauri::{AppHandle, Emitter, State};
 
 const RELEASES_API_URL: &str =
-    "https://api.github.com/repos/ZeroFormStudio/HyperClix/releases/latest";
-const RELEASES_PAGE_URL: &str = "https://github.com/ZeroFormStudio/HyperClix/releases";
+    "https://api.github.com/repos/cpm2608/HyperClix/releases/latest";
+const RELEASES_PAGE_URL: &str = "https://github.com/cpm2608/HyperClix/releases";
 
 fn parse_semver(version: &str) -> Option<(u64, u64, u64)> {
     let clean = version.trim().trim_start_matches(['v', 'V']);
@@ -190,6 +190,105 @@ pub(crate) async fn check_app_update() -> Result<UpdateCheckResult, String> {
         release_url,
         notes,
     })
+}
+
+fn select_update_asset<'a>(
+    assets: &'a [serde_json::Value],
+    use_rpm: bool,
+) -> Option<(&'a str, &'a str)> {
+    let arch = std::env::consts::ARCH;
+    let suffix = match (use_rpm, arch) {
+        (false, "x86_64") => "_amd64.deb",
+        (false, "aarch64") => "_arm64.deb",
+        (true, "x86_64") => ".x86_64.rpm",
+        (true, "aarch64") => ".aarch64.rpm",
+        _ => return None,
+    };
+    assets.iter().find_map(|asset| {
+        let name = asset["name"].as_str()?;
+        let url = asset["browser_download_url"].as_str()?;
+        (name.ends_with(suffix) && url.starts_with("https://")).then_some((name, url))
+    })
+}
+
+#[tauri::command]
+pub(crate) async fn install_app_update() -> Result<String, String> {
+    let current_version = env!("CARGO_PKG_VERSION").to_owned();
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(180))
+        .user_agent(format!("HyperClix/{current_version}"))
+        .build()
+        .map_err(err_str)?;
+    let resp = client
+        .get(RELEASES_API_URL)
+        .header("Accept", "application/vnd.github+json")
+        .send()
+        .await
+        .map_err(err_str)?;
+    if !resp.status().is_success() {
+        return Err(format!("HTTP {}", resp.status().as_u16()));
+    }
+    let body: serde_json::Value = resp.json().await.map_err(err_str)?;
+    let tag = body["tag_name"]
+        .as_str()
+        .unwrap_or_default()
+        .trim()
+        .trim_start_matches(['v', 'V'])
+        .to_owned();
+    let assets = body["assets"]
+        .as_array()
+        .ok_or_else(|| "release has no downloadable assets".to_string())?;
+
+    let use_rpm = std::path::Path::new("/usr/bin/dnf").exists()
+        && !std::path::Path::new("/usr/bin/apt-get").exists();
+    let (asset_name, download_url) = select_update_asset(assets, use_rpm)
+        .ok_or_else(|| "no compatible .deb/.rpm package found for this system".to_string())?;
+
+    let file_path = std::env::temp_dir().join(asset_name);
+    let bytes = client
+        .get(download_url)
+        .send()
+        .await
+        .map_err(err_str)?
+        .error_for_status()
+        .map_err(err_str)?
+        .bytes()
+        .await
+        .map_err(err_str)?;
+    tokio::fs::write(&file_path, &bytes)
+        .await
+        .map_err(err_str)?;
+
+    let install_status = if use_rpm {
+        tokio::process::Command::new("pkexec")
+            .args(["dnf", "install", "-y"])
+            .arg(&file_path)
+            .status()
+            .await
+    } else {
+        tokio::process::Command::new("pkexec")
+            .args(["apt-get", "install", "-y", "--allow-downgrades"])
+            .arg(&file_path)
+            .status()
+            .await
+    };
+    let _ = tokio::fs::remove_file(&file_path).await;
+    let status = install_status.map_err(err_str)?;
+    if !status.success() {
+        return Err(format!("package installation failed (exit code {:?})", status.code()));
+    }
+    Ok(tag)
+}
+
+#[tauri::command]
+pub(crate) async fn restart_app(app: AppHandle, state: State<'_, UiState>) -> Result<(), String> {
+    if systemd::is_systemd_service_installed().await {
+        let _ = systemd::restart_user_daemon().await;
+    } else if let Some(client) = state.daemon.lock().await.clone() {
+        let _ = client.shutdown().await;
+    }
+    *state.daemon.lock().await = None;
+    app.restart();
 }
 
 #[tauri::command]

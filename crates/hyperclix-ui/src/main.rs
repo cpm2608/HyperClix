@@ -119,6 +119,8 @@ fn main() {
             commands::app_version_info,
             commands::restart_user_daemon,
             commands::check_app_update,
+            commands::install_app_update,
+            commands::restart_app,
             commands::check_environment,
             commands::get_logs_dir,
             commands::get_recent_logs,

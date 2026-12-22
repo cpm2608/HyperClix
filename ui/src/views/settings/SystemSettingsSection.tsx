@@ -44,6 +44,8 @@ export function SystemSettingsSection({
   const [autostartBusy, setAutostartBusy] = useState(false);
   const [updateChecking, setUpdateChecking] = useState(false);
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [installingUpdate, setInstallingUpdate] = useState(false);
+  const [installedVersion, setInstalledVersion] = useState<string | null>(null);
 
   useEffect(() => {
     void api
@@ -68,6 +70,7 @@ export function SystemSettingsSection({
   const handleCheckUpdate = async () => {
     if (updateChecking) return;
     setUpdateChecking(true);
+    setInstalledVersion(null);
     try {
       const res = await api.checkAppUpdate();
       setUpdateResult(res);
@@ -75,6 +78,27 @@ export function SystemSettingsSection({
       onError(t('settings.updateCheckFailed', { error: String(err) }));
     } finally {
       setUpdateChecking(false);
+    }
+  };
+
+  const handleInstallUpdate = async () => {
+    if (installingUpdate) return;
+    setInstallingUpdate(true);
+    try {
+      const version = await api.installAppUpdate();
+      setInstalledVersion(version || updateResult?.latest_version || '');
+    } catch (err) {
+      onError(t('settings.updateInstallFailed', { error: String(err) }));
+    } finally {
+      setInstallingUpdate(false);
+    }
+  };
+
+  const handleRestartApp = async () => {
+    try {
+      await api.restartApp();
+    } catch (err) {
+      onError(String(err));
     }
   };
 
@@ -177,17 +201,58 @@ export function SystemSettingsSection({
                     ? t('settings.upToDate', { version: updateResult.current_version })
                     : t('settings.noReleaseYet', { version: updateResult.current_version })}
               </span>
-              {updateResult.has_update && (
-                <button
-                  type="button"
-                  onClick={() => void openUrl(updateResult.release_url)}
-                  className="ln-btn-primary px-2.5 py-1 text-[11px] flex items-center gap-1 shrink-0"
-                >
-                  <span>{t('settings.openRelease')}</span>
-                  <ExternalLink size={11} />
-                </button>
+              {updateResult.has_update && !installedVersion && (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={installingUpdate}
+                    onClick={() => void handleInstallUpdate()}
+                    className="ln-btn-primary px-2.5 py-1 text-[11px] flex items-center gap-1 shrink-0"
+                  >
+                    <RefreshCw size={11} className={installingUpdate ? 'animate-spin' : ''} />
+                    <span>
+                      {installingUpdate
+                        ? t('settings.installingUpdate')
+                        : t('settings.installUpdate')}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void openUrl(updateResult.release_url)}
+                    className="ln-btn-sec px-2.5 py-1 text-[11px] flex items-center gap-1 shrink-0"
+                  >
+                    <span>{t('settings.openRelease')}</span>
+                    <ExternalLink size={11} />
+                  </button>
+                </div>
               )}
             </div>
+            {installedVersion && (
+              <div
+                className="flex items-center justify-between gap-3 pt-1.5 mt-1 border-t"
+                style={{ borderColor: 'var(--hc-border)' }}
+              >
+                <span style={{ color: 'var(--hc-success)' }}>
+                  {t('settings.updateInstalledRestartPrompt', { version: installedVersion })}
+                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setInstalledVersion(null)}
+                    className="ln-btn-sec px-2.5 py-1 text-[11px]"
+                  >
+                    {t('settings.restartLater')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleRestartApp()}
+                    className="ln-btn-primary px-2.5 py-1 text-[11px]"
+                  >
+                    {t('settings.restartNow')}
+                  </button>
+                </div>
+              </div>
+            )}
             {updateResult.has_update && updateResult.notes.trim() && (
               <div
                 className="text-[10.5px] whitespace-pre-wrap line-clamp-4"

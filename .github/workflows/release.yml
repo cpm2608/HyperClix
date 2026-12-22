@@ -82,7 +82,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            pkg-config protobuf-compiler libclang-dev dpkg-dev \
+            pkg-config protobuf-compiler libclang-dev dpkg-dev rpm \
             libssl-dev libasound2-dev libpipewire-0.3-dev \
             libavcodec-dev libavformat-dev libavutil-dev \
             libswscale-dev libswresample-dev \
@@ -110,7 +110,7 @@ jobs:
       - name: Build release binaries
         run: cargo build --workspace --release --bins
 
-      - name: Package .deb and .tar.gz artifacts
+      - name: Package .deb and .rpm artifacts
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
           DEB_ARCH: ${{ matrix.deb_arch }}
@@ -149,11 +149,11 @@ jobs:
           Depends: ${SHLIBS_DEPS}
           Recommends: bluez, iw, wpasupplicant, xdg-desktop-portal
           Maintainer: ZeroFormStudio <https://github.com/ZeroFormStudio/HyperClix>
-          Homepage: https://github.com/ZeroFormStudio/HyperClix
+          Homepage: https://github.com/cpm2608/HyperClix
           Description: Open-source Linux cross-device interconnect client
            HyperClix provides LAN/BLE/Wi-Fi Direct connectivity, screen mirroring,
            standalone app windows, MiShare file transfer, clipboard sync, app relay,
-           cross-device calling, and virtual webcam streaming for Linux desktops.
+           cross-device calling, and virtual webcam streaming for GNOME and KDE desktops.
           EOF
 
           cat > "$DEB_ROOT/DEBIAN/postinst" <<'EOF'
@@ -190,17 +190,63 @@ jobs:
 
           dpkg-deb --root-owner-group --build "$DEB_ROOT" "dist/hyperclix_${VERSION}_${DEB_ARCH}.deb"
 
-          # 2. Generic Linux tarball (compatible with sudo ./packaging/install.sh)
-          TAR_NAME="hyperclix-${VERSION}-linux-${TAR_ARCH}"
-          TAR_ROOT="$(pwd)/stage/${TAR_NAME}"
-          mkdir -p "$TAR_ROOT/target/release" "$TAR_ROOT/crates/hyperclix-ui/icons"
-          install -m755 target/release/hyperclix-p2pd "$TAR_ROOT/target/release/"
-          install -m755 target/release/hyperclixd     "$TAR_ROOT/target/release/"
-          install -m755 target/release/hyperclix-ui   "$TAR_ROOT/target/release/"
-          cp -a packaging "$TAR_ROOT/packaging"
-          cp -a crates/hyperclix-ui/icons/. "$TAR_ROOT/crates/hyperclix-ui/icons/"
-          cp LICENSE THIRD-PARTY-LICENSES.txt README.md README.zh-CN.md "$TAR_ROOT/"
-          tar -C stage -czf "dist/${TAR_NAME}.tar.gz" "${TAR_NAME}"
+          # 2. Build .rpm package from the same staged layout (no Flatpak/AppImage)
+          RPM_TOP="$(pwd)/stage/rpmbuild"
+          mkdir -p "$RPM_TOP"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+          RPM_FILELIST="$RPM_TOP/files.list"
+          (cd "$DEB_ROOT" && find usr -mindepth 1 \( -type f -o -type l \) | sed 's|^|/|' | sort) > "$RPM_FILELIST"
+
+          cat > "$RPM_TOP/SPECS/hyperclix.spec" <<EOF
+          %define debug_package %{nil}
+          %define __os_install_post %{nil}
+          %define _build_id_links none
+
+          Name:           hyperclix
+          Version:        ${VERSION}
+          Release:        1
+          Summary:        Open-source Linux cross-device interconnect client (Xiaomi HyperConnect / Lyra)
+          License:        MIT
+          URL:            https://github.com/cpm2608/HyperClix
+          AutoReqProv:    no
+          Recommends:     bluez, iw, wpa_supplicant, xdg-desktop-portal
+
+          %description
+          HyperClix provides LAN/BLE/Wi-Fi Direct connectivity, screen mirroring,
+          standalone app windows, MiShare file transfer, clipboard sync, app relay,
+          cross-device calling, and virtual webcam streaming for GNOME and KDE desktops.
+
+          %install
+          rm -rf %{buildroot}
+          mkdir -p %{buildroot}
+          cp -a "${DEB_ROOT}/usr" %{buildroot}/usr
+
+          %post
+          systemd-sysusers /usr/lib/sysusers.d/hyperclix-p2p.conf 2>/dev/null || true
+          rm -f /etc/NetworkManager/conf.d/90-hyperclix-unmanaged.conf
+          update-desktop-database /usr/share/applications 2>/dev/null || true
+          gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
+          if [ -d /run/systemd/system ]; then
+              systemctl daemon-reload 2>/dev/null || true
+              systemctl reload dbus.service 2>/dev/null || true
+              systemctl try-restart hyperclix-p2pd.service 2>/dev/null || true
+              if systemctl is-active --quiet NetworkManager.service 2>/dev/null; then
+                  nmcli general reload conf 2>/dev/null || systemctl reload NetworkManager.service 2>/dev/null || true
+              fi
+          fi
+
+          %postun
+          update-desktop-database /usr/share/applications 2>/dev/null || true
+          gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
+          if [ -d /run/systemd/system ]; then
+              systemctl daemon-reload 2>/dev/null || true
+              systemctl reload dbus.service 2>/dev/null || true
+          fi
+
+          %files -f ${RPM_FILELIST}
+          EOF
+
+          rpmbuild --define "_topdir $RPM_TOP" --target "$TAR_ARCH" -bb "$RPM_TOP/SPECS/hyperclix.spec"
+          find "$RPM_TOP/RPMS" -name '*.rpm' -exec cp {} dist/ \;
           ls -lh dist/
 
       - name: Upload release artifacts
@@ -209,122 +255,12 @@ jobs:
           name: release-${{ matrix.tar_arch }}
           path: |
             dist/*.deb
-            dist/*.tar.gz
-          if-no-files-found: error
-
-  prepare-flatpak:
-    name: Prepare Flatpak Offline Sources
-    needs: prepare
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          path: src
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ZeroFormStudio/HyperClix-flatpak
-          path: flatpak
-
-      - uses: astral-sh/setup-uv@v10.4.2
-
-      - name: Generate offline Cargo and pnpm sources for this release
-        env:
-          RELEASE_SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          curl -fsSL \
-            https://raw.githubusercontent.com/flatpak/flatpak-builder-tools/master/cargo/flatpak-cargo-generator.py \
-            -o /tmp/flatpak-cargo-generator.py
-          uv run --with aiohttp --with tomlkit python3 /tmp/flatpak-cargo-generator.py \
-            src/Cargo.lock \
-            -o flatpak/cargo-sources.json
-
-          uvx --from "git+https://github.com/flatpak/flatpak-builder-tools.git#subdirectory=node" \
-            flatpak-node-generator pnpm src/ui/pnpm-lock.yaml \
-            -o flatpak/pnpm-sources.json
-
-          python3 - <<'PY'
-          import os, pathlib, re
-
-          sha = os.environ["RELEASE_SHA"]
-          path = pathlib.Path("flatpak/xyz.zeroform.HyperClix.yml")
-          text = path.read_text(encoding="utf-8")
-          text = re.sub(
-              r"(url:\s*https://github\.com/ZeroFormStudio/HyperClix\.git\n)(?:\s+tag:.*\n)?(\s+commit:\s*)[0-9a-f]+",
-              rf"\g<1>\g<2>{sha}",
-              text,
-              count=1,
-          )
-          if sha not in text:
-              raise SystemExit("Failed to update HyperClix commit SHA in xyz.zeroform.HyperClix.yml")
-          path.write_text(text, encoding="utf-8")
-          PY
-
-      - name: Upload prepared Flatpak manifest and sources
-        uses: actions/upload-artifact@v7
-        with:
-          name: flatpak-manifest
-          path: |
-            flatpak/xyz.zeroform.HyperClix.yml
-            flatpak/cargo-sources.json
-            flatpak/pnpm-sources.json
-          if-no-files-found: error
-
-  build-flatpak:
-    name: Build Linux ${{ matrix.tar_arch }} Flatpak
-    needs: [prepare, prepare-flatpak]
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: ubuntu-latest
-            tar_arch: x86_64
-          - runner: ubuntu-24.04-arm
-            tar_arch: aarch64
-    container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
-      options: --privileged
-    steps:
-      - name: Download prepared Flatpak manifest and sources
-        uses: actions/download-artifact@v8
-        with:
-          name: flatpak-manifest
-
-      - name: Install required SDK extensions
-        run: |
-          flatpak install --system --noninteractive --arch=${{ matrix.tar_arch }} flathub \
-            org.freedesktop.Sdk.Extension.rust-stable//26.08 \
-            org.freedesktop.Sdk.Extension.node24//26.08 \
-            org.freedesktop.Sdk.Extension.llvm22//26.08
-
-      - name: Lint Flatpak manifest
-        run: flatpak-builder-lint manifest xyz.zeroform.HyperClix.yml
-
-      - name: Build Flatpak bundle
-        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
-        with:
-          arch: ${{ matrix.tar_arch }}
-          bundle: hyperclix-${{ needs.prepare.outputs.version }}-linux-${{ matrix.tar_arch }}.flatpak
-          upload-artifact: false
-          manifest-path: xyz.zeroform.HyperClix.yml
-          mirror-screenshots-url: https://dl.flathub.org/media
-          cache-key: flatpak-gnome51-${{ matrix.tar_arch }}-${{ hashFiles('xyz.zeroform.HyperClix.yml', 'cargo-sources.json', 'pnpm-sources.json') }}
-
-      - name: Lint built OSTree repo
-        run: flatpak-builder-lint repo repo
-
-      - name: Upload Flatpak release artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: release-flatpak-${{ matrix.tar_arch }}
-          path: hyperclix-${{ needs.prepare.outputs.version }}-linux-${{ matrix.tar_arch }}.flatpak
+            dist/*.rpm
           if-no-files-found: error
 
   publish:
     name: Publish GitHub Release
-    needs: [prepare, build, build-flatpak]
+    needs: [prepare, build]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -341,7 +277,7 @@ jobs:
       - name: Generate combined checksums
         run: |
           set -euo pipefail
-          (cd dist && sha256sum *.deb *.tar.gz *.flatpak > SHA256SUMS.txt)
+          (cd dist && sha256sum *.deb *.rpm > SHA256SUMS.txt)
           ls -lh dist/
           cat dist/SHA256SUMS.txt
 

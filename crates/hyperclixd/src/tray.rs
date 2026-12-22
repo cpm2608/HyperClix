@@ -139,7 +139,7 @@ impl Tray for HyperClixTray {
         let count_str = self.sessions.len().to_string();
         let status_label = if connected {
             format!(
-                "● {}",
+                "🟢 {}",
                 i18n::format(
                     &self.locale,
                     "tray.connectedCount",
@@ -175,7 +175,7 @@ impl Tray for HyperClixTray {
             let disc_id = dev_id;
 
             items.push(MenuItem::SubMenu(SubMenu {
-                label: format!("● {peer} · {link}"),
+                label: format!("🟢 {peer} · {link}"),
                 submenu: vec![
                     MenuItem::Standard(StandardItem {
                         label: self.t("tray.mirrorScreen").into(),

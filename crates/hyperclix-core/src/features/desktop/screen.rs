@@ -231,7 +231,8 @@ impl Screen {
         }
         let mut ready = config_rx;
         let is_app = screen.inner.package.is_some();
-        let result = tokio::time::timeout(Duration::from_secs(12), async {
+        let timeout_secs = if is_app { 6 } else { 12 };
+        let result = tokio::time::timeout(Duration::from_secs(timeout_secs), async {
             loop {
                 {
                     let config = ready.borrow();

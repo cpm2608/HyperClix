@@ -119,7 +119,7 @@ interface AppsViewProps {
   relayState: RelayStateDto;
   onRefreshApps: () => void;
   onOpenDesktop: () => void;
-  onOpenApp: (pkg: string) => void;
+  onOpenApp: (pkg: string) => void | Promise<void>;
   onOpenRelay: () => void;
 }
 
@@ -156,7 +156,18 @@ export function AppsView({
 }: AppsViewProps) {
   const { t } = useI18n();
   const [query, setQuery] = useState('');
+  const [openingPkg, setOpeningPkg] = useState<string | null>(null);
   const [shortcuts, setShortcuts] = useState<ShortcutApp[]>(loadShortcuts);
+
+  const launchApp = async (pkg: string) => {
+    if (openingPkg) return;
+    setOpeningPkg(pkg);
+    try {
+      await onOpenApp(pkg);
+    } finally {
+      setOpeningPkg(null);
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -289,7 +300,7 @@ export function AppsView({
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && looksLikePackage) {
-                    onOpenApp(trimmedQuery);
+                    void launchApp(trimmedQuery);
                   }
                 }}
                 placeholder={t('apps.searchPlaceholder')}
@@ -311,7 +322,8 @@ export function AppsView({
                   )}
                   <button
                     type="button"
-                    onClick={() => onOpenApp(trimmedQuery)}
+                    disabled={openingPkg !== null}
+                    onClick={() => void launchApp(trimmedQuery)}
                     className="ln-btn-primary px-2.5 py-0.5 text-[11px]"
                   >
                     {t('common.open')}
@@ -338,15 +350,25 @@ export function AppsView({
                       {t('apps.recentTitle')}
                     </div>
                     <div className="grid grid-cols-4 gap-2.5">
-                      {filtered.map((app) => (
+                      {filtered.map((app) => {
+                        const isOpening = openingPkg === app.package;
+                        return (
                         <button
                           key={app.package}
                           type="button"
-                          onClick={() => onOpenApp(app.package)}
+                          disabled={openingPkg !== null}
+                          onClick={() => void launchApp(app.package)}
                           title={app.package}
-                          className="ln-card ln-card-interactive p-3.5 flex flex-col items-center gap-2 text-center cursor-pointer"
+                          className="ln-card ln-card-interactive p-3.5 flex flex-col items-center gap-2 text-center cursor-pointer disabled:opacity-60"
                         >
-                          {app.icon_data_url ? (
+                          {isOpening ? (
+                            <div
+                              className="w-10 h-10 rounded-[10px] flex items-center justify-center"
+                              style={{ background: 'var(--hc-sub)' }}
+                            >
+                              <RefreshCw size={18} className="animate-spin" style={{ color: 'var(--hc-primary)' }} />
+                            </div>
+                          ) : app.icon_data_url ? (
                             <img
                               src={app.icon_data_url}
                               alt={app.name}
@@ -361,10 +383,11 @@ export function AppsView({
                             </div>
                           )}
                           <div className="text-xs font-medium truncate w-full">
-                            {app.name || app.package}
+                            {isOpening ? '…' : app.name || app.package}
                           </div>
                         </button>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -378,17 +401,29 @@ export function AppsView({
                       {t('apps.shortcutsTitle')}
                     </div>
                     <div className="grid grid-cols-4 gap-2.5">
-                      {filteredShortcuts.map((app) => (
+                      {filteredShortcuts.map((app) => {
+                        const isOpening = openingPkg === app.package;
+                        return (
                         <div key={app.package} className="relative group">
                           <button
                             type="button"
-                            onClick={() => onOpenApp(app.package)}
+                            disabled={openingPkg !== null}
+                            onClick={() => void launchApp(app.package)}
                             title={app.package}
-                            className="ln-card ln-card-interactive w-full p-3.5 flex flex-col items-center gap-2 text-center cursor-pointer"
+                            className="ln-card ln-card-interactive w-full p-3.5 flex flex-col items-center gap-2 text-center cursor-pointer disabled:opacity-60"
                           >
-                            <ShortcutIcon pkg={app.package} name={app.name} />
+                            {isOpening ? (
+                              <div
+                                className="w-10 h-10 rounded-[10px] flex items-center justify-center"
+                                style={{ background: 'var(--hc-sub)' }}
+                              >
+                                <RefreshCw size={18} className="animate-spin" style={{ color: 'var(--hc-primary)' }} />
+                              </div>
+                            ) : (
+                              <ShortcutIcon pkg={app.package} name={app.name} />
+                            )}
                             <div className="text-xs font-medium truncate w-full">
-                              {app.name}
+                              {isOpening ? '…' : app.name}
                             </div>
                           </button>
                           <button
@@ -405,7 +440,8 @@ export function AppsView({
                             <X size={11} />
                           </button>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}

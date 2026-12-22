@@ -364,7 +364,7 @@ function MainApp() {
             if (selectedDeviceId) void openDesktop(selectedDeviceId);
           }}
           onOpenApp={(pkg) => {
-            if (selectedDeviceId) void openApp(selectedDeviceId, pkg);
+            if (selectedDeviceId) return openApp(selectedDeviceId, pkg);
           }}
           onOpenRelay={() => {
             if (selectedDeviceId) void openRelay(selectedDeviceId);

@@ -22,7 +22,7 @@ Cambios y mejoras añadidas sobre el proyecto original [`ZeroFormStudio/HyperCli
 - **Actualizador desde este fork con reinicio integrado:** *Buscar actualizaciones* consulta directamente `cpm2608/HyperClix/releases/latest`, descarga e instala el paquete `.deb`/`.rpm` compatible (`pkexec apt-get` / `pkexec dnf`) y pregunta si deseas **reiniciar HyperClix** para cerrar y volver a abrir la app con la nueva versión.
 - **Aceleración por hardware NVIDIA NVDEC/CUDA:** fallback automático `VA-API → NVDEC/CUDA → Software (CPU)` para GPUs NVIDIA (ej. GeForce GTX 1660 SUPER).
 - **Carpeta por defecto de recibidos `<Descargas>/Xiaomi`:** usa `$XDG_DOWNLOAD_DIR/Xiaomi` (`~/Descargas/Xiaomi` en español, `~/Downloads/Xiaomi` en inglés).
-- **Accesos rápidos personalizables en *Pantalla y apps*:** además de las 4 apps recientes reportadas por HyperOS, incluye atajos precargados (WhatsApp, Telegram, Chrome, YouTube, Gmail, Settings, Camera, Spotify) y la opción de guardar/quitar cualquier paquete personalizado.
+- **Accesos rápidos personalizables en *Pantalla y apps*:** además de las 4 apps recientes reportadas por HyperOS, incluye atajos precargados con iconos vectoriales y colores distintivos (WhatsApp, Telegram, Chrome, YouTube, Gmail, Settings, Camera, Spotify y JW Library) y la opción de guardar/quitar cualquier paquete personalizado.
 - **Compatibilidad probada:** **POCO F8 Ultra** (`4.0.2.0.XPMMIXM.D01`, Global, HyperOS 4, Android 17) sin modo desarrollador ni ADB, y soporte multidispositivo para tablets como **Redmi Pad 2 Pro**.
 
 <p align="center">

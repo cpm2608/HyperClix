@@ -1,5 +1,21 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Globe, Plus, RefreshCw, Search, Smartphone, X } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Camera,
+  Globe,
+  Mail,
+  MessageCircle,
+  Music,
+  Play,
+  Plus,
+  RefreshCw,
+  Search,
+  Send,
+  Settings,
+  Smartphone,
+  X,
+} from 'lucide-react';
 import { formatRelayTarget, type PhoneAppUiDto, type RelayStateDto, type SessionSummary } from '../lib/api';
 import { WindowControls } from '../components/WindowControls';
 import { DevicePicker } from '../components/DevicePicker';
@@ -21,7 +37,43 @@ const DEFAULT_SHORTCUTS: ShortcutApp[] = [
   { package: 'com.android.settings', name: 'Settings' },
   { package: 'com.android.camera', name: 'Camera' },
   { package: 'com.spotify.music', name: 'Spotify' },
+  { package: 'org.jw.jwlibrary.mobile', name: 'JW Library' },
 ];
+
+const SHORTCUT_VISUALS: Record<string, { bg: string; icon: typeof Globe }> = {
+  'com.whatsapp': { bg: '#25D366', icon: MessageCircle },
+  'org.telegram.messenger': { bg: '#26A5E4', icon: Send },
+  'com.android.chrome': { bg: '#4285F4', icon: Globe },
+  'com.google.android.youtube': { bg: '#FF0000', icon: Play },
+  'com.google.android.gm': { bg: '#EA4335', icon: Mail },
+  'com.android.settings': { bg: '#6B7280', icon: Settings },
+  'com.android.camera': { bg: '#334155', icon: Camera },
+  'com.spotify.music': { bg: '#1DB954', icon: Music },
+  'org.jw.jwlibrary.mobile': { bg: '#4A6DA7', icon: BookOpen },
+};
+
+function ShortcutIcon({ pkg, name }: { pkg: string; name: string }) {
+  const visual = SHORTCUT_VISUALS[pkg.toLowerCase()];
+  if (visual) {
+    const Icon = visual.icon;
+    return (
+      <div
+        className="w-10 h-10 rounded-[10px] flex items-center justify-center text-white shadow-sm"
+        style={{ background: visual.bg }}
+      >
+        <Icon size={20} strokeWidth={2} />
+      </div>
+    );
+  }
+  return (
+    <div
+      className="w-10 h-10 rounded-[10px] flex items-center justify-center text-sm font-semibold text-white"
+      style={{ background: colorForPackage(pkg) }}
+    >
+      {name.slice(0, 1).toUpperCase()}
+    </div>
+  );
+}
 
 function loadShortcuts(): ShortcutApp[] {
   try {
@@ -29,10 +81,15 @@ function loadShortcuts(): ShortcutApp[] {
     if (!raw) return DEFAULT_SHORTCUTS;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      return parsed.filter(
+      const saved = parsed.filter(
         (item): item is ShortcutApp =>
           typeof item?.package === 'string' && typeof item?.name === 'string',
       );
+      const jwPkg = 'org.jw.jwlibrary.mobile';
+      if (!saved.some((item) => item.package.toLowerCase() === jwPkg)) {
+        return [...saved, { package: jwPkg, name: 'JW Library' }];
+      }
+      return saved;
     }
   } catch {
     // Ignore storage read errors
@@ -329,12 +386,7 @@ export function AppsView({
                             title={app.package}
                             className="ln-card ln-card-interactive w-full p-3.5 flex flex-col items-center gap-2 text-center cursor-pointer"
                           >
-                            <div
-                              className="w-10 h-10 rounded-[10px] flex items-center justify-center text-sm font-semibold text-white"
-                              style={{ background: colorForPackage(app.package) }}
-                            >
-                              {app.name.slice(0, 1).toUpperCase()}
-                            </div>
+                            <ShortcutIcon pkg={app.package} name={app.name} />
                             <div className="text-xs font-medium truncate w-full">
                               {app.name}
                             </div>

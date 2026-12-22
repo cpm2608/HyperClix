@@ -370,5 +370,16 @@
   "adb.action.hide": "隐藏",
   "adb.action.show": "显示",
   "adb.action.uninstall": "卸载",
-  "adb.action.restore": "恢复"
+  "adb.action.restore": "恢复",
+
+  "controls.title": "手机控制与查找",
+  "controls.volShort": "音量",
+  "controls.volUp": "提高手机音量（通过 ADB）",
+  "controls.volDown": "降低手机音量（通过 ADB）",
+  "controls.mute": "静音",
+  "controls.unmute": "恢复",
+  "controls.ring": "响铃",
+  "controls.ringSent": "已向设备发送提示",
+  "controls.findGps": "GPS 查找",
+  "controls.findGpsHint": "打开小米云服务查找设备（实时 GPS 地图、最大音量响铃、远程锁定）"
 }

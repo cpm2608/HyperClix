@@ -370,5 +370,16 @@
   "adb.action.hide": "Hide",
   "adb.action.show": "Show",
   "adb.action.uninstall": "Uninstall",
-  "adb.action.restore": "Restore"
+  "adb.action.restore": "Restore",
+
+  "controls.title": "Phone Controls & Find",
+  "controls.volShort": "Vol",
+  "controls.volUp": "Increase phone volume (via ADB)",
+  "controls.volDown": "Decrease phone volume (via ADB)",
+  "controls.mute": "Mute",
+  "controls.unmute": "Restore",
+  "controls.ring": "Ring phone",
+  "controls.ringSent": "Alert sent to device",
+  "controls.findGps": "Find by GPS",
+  "controls.findGpsHint": "Open Xiaomi Cloud Find Device (live GPS map, max-volume ring, remote lock)"
 }

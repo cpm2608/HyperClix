@@ -72,6 +72,10 @@ export const api = {
     pkg: string,
     action: 'uninstall' | 'disable' | 'enable' | 'restore',
   ) => invoke<string>('adb_package_action', { serial, package: pkg, action }),
+  adbDeviceControl: (
+    action: 'vol_up' | 'vol_down' | 'vol_mute' | 'ring',
+    peerIp?: string | null,
+  ) => invoke<string>('adb_device_control', { action, peerIp: peerIp ?? null }),
   checkEnvironment: () => invoke<FullEnvCheck>('check_environment'),
   getLogsDir: () => invoke<string>('get_logs_dir'),
   getRecentLogs: () => invoke<LogEntryDto[]>('get_recent_logs'),

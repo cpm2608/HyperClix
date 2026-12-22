@@ -189,3 +189,59 @@ pub(crate) async fn adb_package_action(
     };
     run_adb(&args).await
 }
+
+#[tauri::command]
+pub(crate) async fn adb_device_control(
+    action: String,
+    peer_ip: Option<String>,
+) -> Result<String, String> {
+    let status = adb_status().await?;
+    if !status.available {
+        return Err("adb is not installed".into());
+    }
+    let serial = status
+        .devices
+        .iter()
+        .find(|d| {
+            d.state == "device"
+                && peer_ip
+                    .as_deref()
+                    .is_some_and(|ip| !ip.is_empty() && d.serial.starts_with(ip))
+        })
+        .or_else(|| status.devices.iter().find(|d| d.state == "device"))
+        .map(|d| d.serial.clone())
+        .ok_or_else(|| "no ADB device connected; connect via Herramientas ADB first".to_string())?;
+
+    match action.trim() {
+        "vol_up" => run_adb(&["-s", &serial, "shell", "input", "keyevent", "24"]).await,
+        "vol_down" => run_adb(&["-s", &serial, "shell", "input", "keyevent", "25"]).await,
+        "vol_mute" => run_adb(&["-s", &serial, "shell", "input", "keyevent", "164"]).await,
+        "ring" => {
+            let _ = run_adb(&["-s", &serial, "shell", "input", "keyevent", "224"]).await;
+            let _ = run_adb(&[
+                "-s",
+                &serial,
+                "shell",
+                "cmd",
+                "notification",
+                "post",
+                "-t",
+                "HyperClix",
+                "hyperclix_find",
+                "Buscando tu dispositivo",
+            ])
+            .await;
+            run_adb(&[
+                "-s",
+                &serial,
+                "shell",
+                "am",
+                "start",
+                "-a",
+                "android.settings.SOUND_SETTINGS",
+            ])
+            .await
+        }
+        other => Err(format!("unsupported device control action: {other}")),
+    }
+}

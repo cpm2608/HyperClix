@@ -115,6 +115,13 @@ textarea,
   font-variant-numeric: tabular-nums;
 }
 
+/* macOS / GNOME rounded outer window shell */
+.hc-window-shell {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--hc-border-strong);
+}
+
 /* macOS / HyperOS outer shell + floating rounded inset canvas */
 .ln-inset {
   background: var(--hc-inset);

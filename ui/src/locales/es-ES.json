@@ -370,5 +370,16 @@
   "adb.action.hide": "Ocultar",
   "adb.action.show": "Mostrar",
   "adb.action.uninstall": "Desinstalar",
-  "adb.action.restore": "Restaurar"
+  "adb.action.restore": "Restaurar",
+
+  "controls.title": "Controles y localización",
+  "controls.volShort": "Vol",
+  "controls.volUp": "Subir volumen del teléfono (vía ADB)",
+  "controls.volDown": "Bajar volumen del teléfono (vía ADB)",
+  "controls.mute": "Silenciar",
+  "controls.unmute": "Restaurar",
+  "controls.ring": "Hacer sonar",
+  "controls.ringSent": "Alerta enviada al dispositivo",
+  "controls.findGps": "Buscar por GPS",
+  "controls.findGpsHint": "Abrir Buscar dispositivo en Xiaomi Cloud (mapa GPS en vivo, sonar al máximo y bloqueo remoto)"
 }

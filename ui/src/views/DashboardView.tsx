@@ -11,6 +11,7 @@ import { ConnectionSetupCards } from './dashboard/ConnectionSetupCards';
 import { NearbyDiscoveryCard } from './dashboard/NearbyDiscoveryCard';
 import { ConnectedSessionCard } from './dashboard/ConnectedSessionCard';
 import { CallQuickCard } from './dashboard/CallQuickCard';
+import { DeviceControlsCard } from './dashboard/DeviceControlsCard';
 import { QuickFeatureCards } from './dashboard/QuickFeatureCards';
 
 export function DashboardView() {
@@ -287,6 +288,8 @@ export function DashboardView() {
             onDial={(num) => dialNumber(devId, num)}
           />
         )}
+
+        <DeviceControlsCard peerIp={activeSession.peer_ip} />
 
         <QuickFeatureCards
           receivedDir={receivedDir}

@@ -317,7 +317,7 @@ function MainApp() {
 
   return (
     <div
-      className="h-full w-full flex overflow-hidden relative"
+      className="hc-window-shell h-full w-full flex overflow-hidden relative"
       style={{ background: 'var(--hc-shell-bg)' }}
     >
       <Sidebar

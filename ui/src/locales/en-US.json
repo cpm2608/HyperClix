@@ -151,6 +151,10 @@
   "apps.searchPlaceholder": "Filter apps or enter package name and press Enter…",
   "apps.loading": "Loading phone apps…",
   "apps.empty": "No matching apps",
+  "apps.recentTitle": "Recent on phone",
+  "apps.shortcutsTitle": "Quick launch shortcuts",
+  "apps.pinApp": "Save shortcut",
+  "apps.removeShortcut": "Remove shortcut",
 
   "files.dropzone": "Click to choose files or drop them here to send",
   "files.dropzoneToDevice": "Click to choose files or drop here to send to {device}",

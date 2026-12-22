@@ -151,6 +151,10 @@
   "apps.searchPlaceholder": "Filtrar apps o escribir nombre de paquete y presionar Enter…",
   "apps.loading": "Cargando apps del teléfono…",
   "apps.empty": "No hay apps que coincidan",
+  "apps.recentTitle": "Recientes en el teléfono",
+  "apps.shortcutsTitle": "Accesos rápidos",
+  "apps.pinApp": "Guardar acceso",
+  "apps.removeShortcut": "Quitar acceso",
 
   "files.dropzone": "Haz clic para elegir archivos o arrástralos aquí para enviar",
   "files.dropzoneToDevice": "Haz clic para elegir archivos o arrástralos aquí para enviar a {device}",

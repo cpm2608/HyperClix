@@ -1,12 +1,12 @@
 # HyperClix
 
-**English** | [简体中文](README.zh-CN.md)
+**Español** | [简体中文](README.zh-CN.md)
 
-An independent, open-source Linux cross-device interconnect client compatible with Xiaomi HyperConnect / Lyra protocols. Built with a **Rust** backend daemon and protocol stack, a **Tauri 2 + React 19 + TypeScript + Tailwind CSS v4** desktop client, **FFmpeg VA-API** hardware-accelerated decoding, and a **WebGL2 NV12/YUV420P** shader renderer.
+Cliente Linux independiente y de código abierto para interconectividad entre dispositivos compatible con los protocolos **Xiaomi HyperConnect / Lyra**. Construido con un daemon y stack de protocolo en **Rust**, un cliente de escritorio en **Tauri 2 + React 19 + TypeScript + Tailwind CSS v4**, decodificación acelerada por hardware (**FFmpeg VA-API** y **NVIDIA NVDEC/CUDA**) y un renderizador **WebGL2 NV12/YUV420P**.
 
 > [!NOTE]
-> HyperClix is an independent open-source implementation with no official affiliation with Xiaomi Inc. and is under active development.
-> Currently tested on China ROM / CN Xiaomi accounts — Global & EEA ROM testers and feedback are very welcome!
+> HyperClix es una implementación independiente de código abierto sin afiliación oficial con Xiaomi Inc. y se encuentra en desarrollo activo.
+> Probado originalmente en ROM China / cuentas CN y en este fork también verificado en **ROM Global (POCO F8 Ultra)**.
 
 ## Novedades de este fork (`cpm2608/HyperClix`)
 
@@ -15,7 +15,7 @@ An independent, open-source Linux cross-device interconnect client compatible wi
 
 Cambios y mejoras añadidas sobre el proyecto original [`ZeroFormStudio/HyperClix`](https://github.com/ZeroFormStudio/HyperClix):
 
-- **Traducción completa al español (`es-ES.json`):** paridad total de claves (`324/324`) con `en-US.json` y `zh-CN.json`.
+- **Traducción completa al español (`es-ES.json`):** paridad total de claves (`330/330`) con `en-US.json` y `zh-CN.json`.
 - **Interfaz estilo macOS / HyperOS:** paleta y acentos azules (`#007aff` / `#0a84ff`), superficies más suaves en tema claro y oscuro, efecto vidrio esmerilado (`backdrop-filter`), esquinas redondeadas, barra de visor translúcida y controles de ventana sobrios acordes a GNOME/KDE.
 - **Integración mejorada con GNOME y KDE:** archivo `.desktop` actualizado con nombres/descripciones en español, `Keywords` para GNOME Overview y KDE KRunner, `X-GNOME-UsesNotifications=true` y categorías de escritorio completas.
 - **Empaquetado `.deb` y `.rpm` únicamente:** publicación automática en [GitHub Releases](https://github.com/cpm2608/HyperClix/releases) para **Ubuntu/Debian/derivados (`.deb`)** y **Fedora (`.rpm`)** en `x86_64` y `aarch64` (**sin Flatpak ni AppImage**).
@@ -27,49 +27,49 @@ Cambios y mejoras añadidas sobre el proyecto original [`ZeroFormStudio/HyperCli
 - **Sonda experimental de notificaciones (`NotificationTrans`):** al conectar un dispositivo que anuncie `com.milink.service:NotificationTrans`, abre el canal y registra en `Registros` los paquetes recibidos para implementar el espejo completo de notificaciones en GNOME/KDE.
 
 <p align="center">
-  <img src="docs/screenshots/screen-and-apps.jpg" alt="HyperClix screen mirroring alongside a standalone phone app window on Linux" width="100%" />
+  <img src="docs/screenshots/screen-and-apps.jpg" alt="Duplicación de pantalla de HyperClix junto a una ventana independiente de app en Linux" width="100%" />
   <br />
-  <em>Screen mirroring and a resizable standalone phone app window running natively on Linux</em>
+  <em>Duplicación de pantalla y ventana independiente redimensionable ejecutándose de forma nativa en Linux</em>
 </p>
 
 ---
 
-## Key Features
+## Características principales
 
-| Module | Description |
+| Módulo | Descripción |
 | :--- | :--- |
-| **LAN Discovery & Auth** | `mdns-sd` discovery, same-account QR sign-in with multi-profile certificate auth (`PC` / `OTHER_PC`), and encrypted KCP transport |
-| **Pairing-Free BLE & BLE → LAN** | Unprivileged Linux `AF_BLUETOOTH` L2CAP ATT direct connection (no OS pairing prompt), with direct link upgrade from BLE to LAN or Wi-Fi Direct |
-| **Concurrent Wi-Fi Direct** | Creates dedicated virtual interfaces `hcp2p0..7` via `hyperclix-p2pd` in GC mode **without interrupting host Wi-Fi or internet connectivity**, with automatic fallback to LAN |
-| **MiShare File Transfer** | Bidirectional file transfer (MiExpress TCP + AES-128-GCM) over both LAN and Wi-Fi Direct |
-| **Screen Mirror & Standalone App Windows** | H.264/HEVC VA-API hardware decoding (one-click switch to software decode in Settings) + zero-copy WebGL2 YUV rendering, keyboard/mouse & CJK IME input, file drag-and-drop, independent local viewer volume (muted by default), and resizable standalone app windows that preserve phone-native DPI |
-| **Cross-Device Clipboard** | Background bidirectional sync (text, HTML, images, files) inside `hyperclixd`, automatically supporting Wayland (`ext-data-control-v1` / `zwlr-data-control-v1`) and X11 / Ubuntu GNOME XWayland (`XFixes`) |
-| **App Relay** | Tracks the phone's active relay state for one-click handoff to standalone app windows, browser URLs, and documents |
-| **Cross-Device Calling** | Answer, decline, hold/resume, mute, transfer back to phone, or place cellular calls from Linux over LAN, with interactive desktop incoming-call notifications (`org.freedesktop.Notifications`) and full-duplex 16 kHz PipeWire audio (`DistAudio` WFD RTSP/RTP + AES-128-ECB) |
-| **Phone Camera & Virtual Webcam** | Wireless preview of front/rear phone cameras with optional native PipeWire virtual webcam output |
-| **Background Daemon & System Tray** | `hyperclixd` (Session D-Bus + `OwnedFd` raw stream handoff + `StatusNotifierItem` tray) + `hyperclix-p2pd` (non-root capability sandbox + Polkit + `rtnetlink` + `dhcproto`); closing the main UI frees WebKit/GPU memory while keeping background connectivity alive |
-| **Modern Desktop Client** | Thin Tauri 2 + React 19 + Tailwind v4 UI with first-run setup wizard, community-extensible i18n (`ui/src/locales/*.json`), light/dark themes, expandable per-app window size editor, unified real-time `daemon` + `ui` Logs viewer with live capture-level switching, version mismatch & update checks, and standalone WebGL2 viewer windows |
+| **Descubrimiento LAN y autenticación** | Descubrimiento `mdns-sd`, inicio de sesión por QR con la misma cuenta Xiaomi y certificados multiperfil (`PC` / `OTHER_PC`), sobre transporte KCP cifrado |
+| **BLE sin emparejamiento y BLE → LAN** | Conexión directa `AF_BLUETOOTH` L2CAP ATT sin privilegios (sin diálogo de emparejamiento del SO), con salto automático de BLE a LAN o Wi-Fi Direct |
+| **Wi-Fi Direct concurrente** | Crea interfaces virtuales dedicadas `hcp2p0..7` mediante `hyperclix-p2pd` en modo GC **sin interrumpir el Wi-Fi ni internet del equipo**, con fallback automático a LAN |
+| **Transferencia MiShare** | Envío y recepción bidireccional (MiExpress TCP + AES-128-GCM) tanto por LAN como por Wi-Fi Direct |
+| **Duplicación de pantalla y ventanas de apps** | Decodificación por hardware H.264/HEVC (VA-API y NVIDIA NVDEC/CUDA, con cambio a software en Configuración) + renderizado WebGL2 YUV sin copia, teclado/ratón e IME CJK, arrastrar y soltar archivos, volumen independiente del visor (silenciado por defecto) y ventanas redimensionables que conservan el DPI nativo del teléfono |
+| **Portapapeles entre dispositivos** | Sincronización bidireccional en segundo plano (texto, HTML, imágenes y archivos) dentro de `hyperclixd`, compatible automáticamente con Wayland (`ext-data-control-v1` / `zwlr-data-control-v1`) y X11 / Ubuntu GNOME XWayland (`XFixes`) |
+| **Relevo de apps** | Sigue el estado activo de relevo del teléfono para continuar con un clic apps en ventana, enlaces del navegador y documentos |
+| **Llamadas entre dispositivos** | Contestar, rechazar, poner en espera/reanudar, silenciar, devolver al teléfono o realizar llamadas desde Linux por LAN, con notificaciones interactivas (`org.freedesktop.Notifications`) y audio bidireccional full-duplex 16 kHz vía PipeWire (`DistAudio` WFD RTSP/RTP + AES-128-ECB) |
+| **Cámara del teléfono y webcam virtual** | Vista previa inalámbrica de las cámaras frontal/trasera con salida opcional a cámara virtual nativa de PipeWire |
+| **Daemon en segundo plano y bandeja** | `hyperclixd` (Session D-Bus + transferencia `OwnedFd` + bandeja `StatusNotifierItem`) + `hyperclix-p2pd` (sandbox sin root + Polkit + `rtnetlink` + `dhcproto`); al cerrar la UI principal se libera memoria de WebKit/GPU manteniendo la conexión activa |
+| **Cliente de escritorio moderno** | Interfaz ligera Tauri 2 + React 19 + Tailwind v4 con asistente inicial, traducciones extensibles (`ui/src/locales/*.json`), temas claro/oscuro, memoria de tamaños de ventana por app, visor unificado de registros (`daemon` + `ui`) con nivel en vivo, actualizador con aviso de reinicio y ventanas de visor WebGL2 independientes |
 
 ---
 
-## Screenshots
+## Capturas de pantalla
 
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/screenshots/file-transfer.jpg" alt="MiShare File Transfer" />
+      <img src="docs/screenshots/file-transfer.jpg" alt="Transferencia de archivos MiShare" />
       <br />
-      <sub><strong>MiShare File Transfer</strong></sub>
+      <sub><strong>Transferencia de archivos MiShare</strong></sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/clipboard.jpg" alt="Cross-Device Clipboard" />
+      <img src="docs/screenshots/clipboard.jpg" alt="Portapapeles entre dispositivos" />
       <br />
-      <sub><strong>Cross-Device Clipboard</strong></sub>
+      <sub><strong>Portapapeles entre dispositivos</strong></sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/phone-camera.jpg" alt="Wireless Phone Camera" />
+      <img src="docs/screenshots/phone-camera.jpg" alt="Cámara inalámbrica del teléfono" />
       <br />
-      <sub><strong>Phone Camera Preview</strong></sub>
+      <sub><strong>Vista previa de cámara</strong></sub>
     </td>
   </tr>
 </table>
@@ -77,68 +77,85 @@ Cambios y mejoras añadidas sobre el proyecto original [`ZeroFormStudio/HyperCli
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/interconnectivity-card.jpg" alt="Native Xiaomi Interconnectivity recognition on phone" width="260" />
+      <img src="docs/screenshots/interconnectivity-card.jpg" alt="Reconocimiento nativo en Xiaomi Interconnectivity" width="260" />
       <br />
-      <sub><strong>Native Interconnectivity Recognition</strong> (phone sees Linux as a native PC)</sub>
+      <sub><strong>Reconocimiento nativo</strong> (el teléfono ve Linux como una PC nativa)</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/clipboard-pasting.jpg" alt="Pasting synced image from Linux on phone" width="260" />
+      <img src="docs/screenshots/clipboard-pasting.jpg" alt="Pegando imagen sincronizada desde Linux en el teléfono" width="260" />
       <br />
-      <sub><strong>Native Clipboard Handoff</strong> (pasting directly from Linux on phone)</sub>
+      <sub><strong>Portapapeles nativo</strong> (pegando directamente desde Linux en el teléfono)</sub>
     </td>
   </tr>
 </table>
 
 ---
 
-## Architecture (`xyz.zeroform.HyperClix`)
+## Arquitectura (`xyz.zeroform.HyperClix`)
 
-HyperClix uses a layered Rust workspace with strict privilege separation so all primary application logic runs as a regular unprivileged user:
+HyperClix utiliza un workspace de Rust en capas con estricta separación de privilegios para que toda la lógica principal se ejecute como un usuario normal sin privilegios:
 
-- **`crates/hyperclix-proto`**: Wire-level `.proto` (`prost`) schemas and low-level framing (Lyra / Auth / Mirror / Camera / Calling / Clipboard / MiShare) with zero networking or media dependencies.
-- **`crates/hyperclix-media`**: Interface-bound (`SO_BINDTODEVICE`) LAN/P2P socket helpers, WFD RTSP/RTP bridge, full-duplex PipeWire call audio (`call-audio` feature), and optional `libav` (VA-API hardware decode first, zero-`sws_scale` NV12/YUV420P planar output) / ALSA / PipeWire playback pipeline (`decode` feature).
-- **`crates/hyperclix-ipc`**: `xyz.zeroform.HyperClix` D-Bus contract, DTOs, and lightweight `DaemonClient`.
-- **`crates/hyperclix-core`**: Multi-account identity & certificates, transports (LAN KCP / pairing-free BLE L2CAP ATT / Wi-Fi Direct), session state machine, and all interconnect features including cross-device calling (no FFmpeg or ALSA dependency).
-- **`crates/hyperclixd`** (`systemd --user` daemon):
-  - Owns Session D-Bus name `xyz.zeroform.HyperClix.Daemon` (`/xyz/zeroform/HyperClix/Daemon`), managing accounts, sessions, Wayland/X11 clipboard bridge, cross-device calling with interactive incoming-call notifications, system tray (`ksni` `StatusNotifierItem`), MiShare, relay, unified log streaming, and media sessions (no FFmpeg / ALSA / GTK / WebKit dependencies).
-  - Streams raw compressed MPEG-TS / H.264 / HEVC over Unix `socketpair` + D-Bus SCM_RIGHTS `OwnedFd` to the frontend, automatically reclaiming streams if a viewer window closes or crashes; stays running in the background after the main window is closed.
-- **`crates/hyperclix-p2pd`** (System D-Bus non-root capability sandbox, on-demand activation, auto-exit when idle, zero `core` / OpenSSL / FFmpeg dependencies):
-  - Runs as dedicated unprivileged system user `hyperclix-p2p` with only `CAP_NET_ADMIN` + `CAP_NET_RAW`, hardened via `ProtectSystem=strict`, `ProtectHome=yes`, and `NoNewPrivileges=yes`.
-  - Uses `rtnetlink`, `dhcproto` + `etherparse`, and a private `wpa_supplicant` instance strictly scoped to `hcp2p0..7`, gated by Polkit (`xyz.zeroform.hyperclix.p2p.join`), and monitors `NameOwnerChanged` for automatic cleanup without touching the host's primary Wi-Fi interface, default route, or DNS.
-  - Includes a `--stdio` fallback mode: when running from source without system services installed, automatically falls back to `pkexec hyperclix-p2pd --stdio`.
-- **`crates/hyperclix-ui` + `ui/`**: Thin Tauri 2 + React 19 + TypeScript + Tailwind CSS v4 desktop client (Application ID: `xyz.zeroform.HyperClix`) with an authenticated `127.0.0.1` binary WebSocket frame pump and WebGL2 NV12/YUV420P renderer.
-- **`packaging/`**: systemd, D-Bus, Polkit, and NetworkManager unmanaged-device configs plus install/uninstall scripts.
+- **`crates/hyperclix-proto`**: Esquemas `.proto` (`prost`) y framing de bajo nivel (Lyra / Auth / Mirror / Camera / Calling / Clipboard / MiShare) sin dependencias de red ni multimedia.
+- **`crates/hyperclix-media`**: Helpers de sockets ligados a interfaz (`SO_BINDTODEVICE`) para LAN/P2P, puente WFD RTSP/RTP, audio de llamadas full-duplex con PipeWire (`call-audio`) y pipeline opcional `libav` (decodificación por hardware VA-API / NVDEC/CUDA primero, salida planar NV12/YUV420P) / ALSA / PipeWire (`decode`).
+- **`crates/hyperclix-ipc`**: Contrato D-Bus `xyz.zeroform.HyperClix`, DTOs y `DaemonClient` ligero.
+- **`crates/hyperclix-core`**: Identidad y certificados multi-cuenta, transportes (LAN KCP / BLE L2CAP ATT sin emparejamiento / Wi-Fi Direct), máquina de estados de sesión y todas las funciones de interconectividad (sin dependencias de FFmpeg ni ALSA).
+- **`crates/hyperclixd`** (daemon `systemd --user`):
+  - Posee el nombre de Session D-Bus `xyz.zeroform.HyperClix.Daemon` (`/xyz/zeroform/HyperClix/Daemon`), gestionando cuentas, sesiones, puente de portapapeles Wayland/X11, llamadas con notificaciones interactivas, bandeja del sistema (`ksni` `StatusNotifierItem`), MiShare, relevo, sonda experimental de notificaciones (`NotificationTrans`), registros unificados y sesiones multimedia.
+  - Envía MPEG-TS / H.264 / HEVC comprimido por Unix `socketpair` + D-Bus SCM_RIGHTS `OwnedFd` al frontend, liberando los streams automáticamente si una ventana se cierra o falla; sigue ejecutándose en segundo plano al cerrar la ventana principal.
+- **`crates/hyperclix-p2pd`** (sandbox de capacidades no-root en System D-Bus, activación bajo demanda, auto-cierre por inactividad):
+  - Se ejecuta bajo el usuario dedicado `hyperclix-p2p` solo con `CAP_NET_ADMIN` + `CAP_NET_RAW`, endurecido con `ProtectSystem=strict`, `ProtectHome=yes` y `NoNewPrivileges=yes`.
+  - Usa `rtnetlink`, `dhcproto` + `etherparse` y una instancia privada de `wpa_supplicant` limitada a `hcp2p0..7`, protegida por Polkit (`xyz.zeroform.hyperclix.p2p.join`), sin tocar la interfaz Wi-Fi principal, la ruta por defecto ni el DNS del sistema.
+  - Incluye modo fallback `--stdio`: al ejecutar desde código fuente sin servicios del sistema instalados, usa automáticamente `pkexec hyperclix-p2pd --stdio`.
+- **`crates/hyperclix-ui` + `ui/`**: Cliente ligero Tauri 2 + React 19 + TypeScript + Tailwind CSS v4 (ID de aplicación: `xyz.zeroform.HyperClix`) con servidor WebSocket binario autenticado en `127.0.0.1`, renderizador WebGL2 NV12/YUV420P y actualizador automático desde GitHub Releases.
+- **`packaging/`**: Configuraciones de systemd, D-Bus, Polkit y NetworkManager, además de scripts de instalación/desinstalación.
 
 ---
 
-## Requirements
+## Requisitos
 
-Supports **Wayland and X11 Linux desktops** (KDE Plasma, GNOME / Ubuntu, Sway, Hyprland, XFCE, etc.). Clipboard sync prefers Wayland `ext-data-control-v1` / `zwlr-data-control-v1` and automatically falls back to X11/XWayland `XFixes` on X11 and Ubuntu GNOME Wayland. File pickers use `xdg-desktop-portal`.
+Compatible con escritorios Linux **Wayland y X11** (GNOME / Ubuntu, KDE Plasma, Fedora, Sway, Hyprland, XFCE, etc.). La sincronización del portapapeles prefiere Wayland `ext-data-control-v1` / `zwlr-data-control-v1` y hace fallback automático a X11/XWayland `XFixes`. Los selectores de archivos usan `xdg-desktop-portal`.
 
-### Build Dependencies
+### Dependencias de compilación
 
-- **Rust**: `1.100+` (see [rust-toolchain.toml](rust-toolchain.toml))
-- **Node.js & pnpm**: Node `24+`, `pnpm` (for building `ui/`)
-- **Toolchain**: C compiler, `pkg-config`, `libclang`, `protoc` (Protobuf compiler)
-- **System Development Libraries**:
+- **Rust**: `1.100+` (ver [rust-toolchain.toml](rust-toolchain.toml))
+- **Node.js y pnpm**: Node `24+`, `pnpm` (para compilar `ui/`)
+- **Toolchain**: Compilador de C, `pkg-config`, `libclang`, `protoc` (compilador Protobuf)
+- **Librerías de desarrollo del sistema**:
   - OpenSSL (`libssl` / `libcrypto`)
-  - FFmpeg 9 dev libraries (`libavcodec`, `libavformat`, `libavutil`, `libswscale`, `libswresample`)
-  - ALSA dev library (`libasound`)
-  - PipeWire dev library (`libpipewire-0.3`)
-  - Tauri 2 Linux libraries: `webkit2gtk-4.1`, `gtk3`, `librsvg`
+  - Librerías de desarrollo FFmpeg (`libavcodec`, `libavformat`, `libavutil`, `libswscale`, `libswresample`)
+  - ALSA (`libasound`)
+  - PipeWire (`libpipewire-0.3`)
+  - Librerías Tauri 2 Linux: `webkit2gtk-4.1`, `gtk3`, `librsvg`
 
-### Runtime Dependencies
+### Dependencias en tiempo de ejecución
 
-- **Bluetooth discovery**: BlueZ (`bluetoothd`)
-- **Concurrent Wi-Fi Direct**: `iw`, `wpa_supplicant`, `wpa_cli` (`pkexec` needed when running uninstalled from source)
-- **Hardware video decoding (recommended)**: VA-API driver (AMD/Intel iGPU or Mesa VA-API; falls back to CPU decode automatically)
-- **Virtual webcam & call audio (optional)**: PipeWire (native `Video/Source` camera node without kernel modules, plus full-duplex voice call speaker/microphone audio)
+- **Descubrimiento Bluetooth**: BlueZ (`bluetoothd`)
+- **Wi-Fi Direct concurrente**: `iw`, `wpa_supplicant`, `wpa_cli` (`pkexec` al ejecutar sin instalar)
+- **Decodificación de video por hardware (recomendado)**: Driver VA-API (Intel/AMD/Mesa) o driver propietario NVIDIA (NVDEC/CUDA); hace fallback automático a CPU
+- **Webcam virtual y audio de llamadas (opcional)**: PipeWire (nodo de cámara virtual nativo `Video/Source` y audio full-duplex de llamadas)
 
 ---
 
-## Build, Install & Run
+## Instalación y compilación
 
-### 1. Build Frontend & Release Binaries
+### Opción 1: Paquetes `.deb` y `.rpm` (Recomendado)
+
+Descarga la última versión desde [GitHub Releases](https://github.com/cpm2608/HyperClix/releases) (arquitecturas `x86_64` y `aarch64`):
+
+- **Ubuntu / Debian / derivados:**
+  ```sh
+  sudo apt install ./hyperclix_*_amd64.deb
+  ```
+- **Fedora:**
+  ```sh
+  sudo dnf install ./hyperclix-*.x86_64.rpm
+  ```
+
+*(Este fork no publica Flatpak ni AppImage.)*
+
+### Opción 2: Compilar desde el código fuente
+
+#### 1. Compilar frontend y binarios release
 
 ```sh
 pnpm --dir ui install
@@ -146,9 +163,9 @@ pnpm --dir ui build
 cargo build --workspace --release
 ```
 
-### 2. Install Sandboxed System Services (Recommended)
+#### 2. Instalar servicios del sistema (Recomendado)
 
-Avoids repeated elevation prompts for Wi-Fi Direct:
+Evita avisos repetidos de elevación para Wi-Fi Direct:
 
 ```sh
 sudo ./packaging/install.sh
@@ -156,68 +173,42 @@ systemctl --user daemon-reload
 systemctl --user enable --now hyperclixd.service
 ```
 
-Uninstall:
+Desinstalar:
 
 ```sh
 sudo ./packaging/uninstall.sh
 ```
 
-### 3. Run Directly from Source (No Install Required, Auto `--stdio` Fallback)
+#### 3. Ejecutar directo desde código fuente (sin instalar)
 
 ```sh
 ./run.sh
 ```
 
-### Arch Linux (AUR)
+---
 
-Community packages maintained by [@Nixie24](https://github.com/Nixie24/aur-hyperclix):
+## Comunidad y contacto
 
-- [`hyperclix`](https://aur.archlinux.org/packages/hyperclix) — builds from source
-- [`hyperclix-bin`](https://aur.archlinux.org/packages/hyperclix-bin) — prebuilt binary package
-
-```sh
-# Build from source
-yay -S hyperclix
-
-# Or install the prebuilt binary
-yay -S hyperclix-bin
-```
-
-In-tree PKGBUILD templates (`packaging/aur/hyperclix/` and `packaging/aur/hyperclix-git/`) are also provided in this repository.
-
-### Flatpak
-
-Prebuilt `x86_64` and `aarch64` `.flatpak` bundles are published on [GitHub Releases](https://github.com/ZeroFormStudio/HyperClix/releases) (packaging manifest maintained in [ZeroFormStudio/HyperClix-flatpak](https://github.com/ZeroFormStudio/HyperClix-flatpak)):
-
-```sh
-flatpak install --user hyperclix-*-linux-*.flatpak
-flatpak run xyz.zeroform.HyperClix
-```
+- **Fork actual (Issues / Releases):** [cpm2608/HyperClix](https://github.com/cpm2608/HyperClix)
+- **Proyecto original (upstream):** [ZeroFormStudio/HyperClix](https://github.com/ZeroFormStudio/HyperClix)
+- **Discusiones del proyecto original (Global):** [GitHub Discussions](https://github.com/ZeroFormStudio/HyperClix/discussions)
+- **Correo del mantenedor original:** [contact@zeroform.xyz](mailto:contact@zeroform.xyz)
 
 ---
 
-## Community & Contact
+## Rutas de datos y registros
 
-- **Discussions & Q&A (Global)**: [GitHub Discussions](https://github.com/ZeroFormStudio/HyperClix/discussions) — feature ideas, setup help, and Global/EEA ROM feedback
-- **Bug Reports**: [GitHub Issues](https://github.com/ZeroFormStudio/HyperClix/issues)
-- **China User Group (QQ)**: `1125603255`
-- **Email**: [contact@zeroform.xyz](mailto:contact@zeroform.xyz) (maintainer & rights-holder contact)
+Sigue la especificación XDG Base Directory (resuelta mediante `directories`):
 
----
-
-## Data & Log Paths
-
-Follows the XDG Base Directory specification (resolved via `directories`):
-
-| Purpose | Default Path | Env Override |
+| Propósito | Ruta por defecto | Variable de entorno |
 | :--- | :--- | :--- |
-| App config (theme, device name, automation, saved app window sizes) | `~/.config/hyperclix/config.json` | `$XDG_CONFIG_HOME/hyperclix/config.json` |
-| Multi-account credentials & device certificates | `~/.local/share/hyperclix/accounts/` | `$XDG_DATA_HOME/hyperclix/accounts/` |
-| Received files | `~/.local/share/hyperclix/received/` | `$XDG_DATA_HOME/hyperclix/received/` |
-| Clipboard cache | `~/.cache/hyperclix/clipboard/` | `$XDG_CACHE_HOME/hyperclix/` |
-| Unified structured logs (`app-*.log`, `ui-*.log`) | `~/.local/state/hyperclix/logs/` | `$XDG_STATE_HOME/hyperclix/logs/` |
+| Configuración (tema, nombre del equipo, automatización, tamaños de ventana) | `~/.config/hyperclix/config.json` | `$XDG_CONFIG_HOME/hyperclix/config.json` |
+| Credenciales multi-cuenta y certificados | `~/.local/share/hyperclix/accounts/` | `$XDG_DATA_HOME/hyperclix/accounts/` |
+| Archivos recibidos | `~/Descargas/Xiaomi/` (`$XDG_DOWNLOAD_DIR/Xiaomi`) | Configurable en la app |
+| Caché del portapapeles | `~/.cache/hyperclix/clipboard/` | `$XDG_CACHE_HOME/hyperclix/` |
+| Registros unificados (`app-*.log`, `ui-*.log`) | `~/.local/state/hyperclix/logs/` | `$XDG_STATE_HOME/hyperclix/logs/` |
 
-Log verbosity can be changed live in the **Logs** tab (`ERROR` / `WARN` / `INFO` / `DEBUG` / `TRACE`), or set at startup via environment variable:
+El nivel de detalle de los registros puede cambiarse en vivo en la pestaña **Registros** (`ERROR` / `WARN` / `INFO` / `DEBUG` / `TRACE`), o al iniciar mediante variable de entorno:
 
 ```sh
 HYPERCLIX_LOG=debug ./run.sh
@@ -225,33 +216,33 @@ HYPERCLIX_LOG=debug ./run.sh
 
 ---
 
-## Disclaimer & Legal Notice
+## Aviso legal y descargo de responsabilidad
 
 > [!IMPORTANT]
-> **Before using HyperClix, the client requires you to read and accept the End-User License Agreement (EULA). Building, distributing, or using this project's source code or binaries indicates that you understand and agree to the following terms.**
+> **Antes de usar HyperClix, el cliente requiere leer y aceptar el Acuerdo de Licencia de Usuario Final (EULA). Compilar, distribuir o usar el código fuente o binarios de este proyecto indica que comprendes y aceptas los siguientes términos.**
 
-1. **Non-Affiliation & Trademarks**
-   - HyperClix is a completely independent, third-party open-source project and is **not affiliated with, partnered with, authorized by, sponsored by, or endorsed by Xiaomi Inc. or any of its affiliates**.
-   - Product names and trademarks mentioned in this repository—such as "Xiaomi", "HyperOS", "MIUI", "MiShare", and "Lyra"—are the property of their respective owners and are referenced solely to describe interoperability.
-   - This repository **contains no** vendor proprietary binaries, closed-source libraries, official application assets, private keys, or copyrighted upstream code; all code is an independent original open-source implementation for cross-platform interoperability.
+1. **No afiliación y marcas comerciales**
+   - HyperClix es un proyecto independiente de código abierto de terceros y **no está afiliado, asociado, autorizado, patrocinado ni respaldado por Xiaomi Inc. ni ninguna de sus filiales**.
+   - Los nombres de productos y marcas comerciales mencionados en este repositorio —como "Xiaomi", "HyperOS", "MIUI", "MiShare" y "Lyra"— pertenecen a sus respectivos propietarios y se mencionan únicamente para describir interoperabilidad.
+   - Este repositorio **no contiene** binarios propietarios del fabricante, librerías de código cerrado, recursos oficiales, claves privadas ni código protegido con derechos de autor; todo el código es una implementación original de código abierto para interoperabilidad multiplataforma.
 
-2. **Lawful & Personal Interoperability Use**
-   - This project is intended for cross-device interoperability between Linux and mobile devices that **you legally own or are explicitly authorized to use**.
-   - You must not use this project for unauthorized access to other people's devices, bypassing security controls, impersonating official clients commercially, automated abuse, or any activity that violates applicable laws or device vendor terms of service.
+2. **Uso personal y legítimo de interoperabilidad**
+   - Este proyecto está destinado a la interoperabilidad entre Linux y dispositivos móviles que **poseas legalmente o estés explícitamente autorizado a usar**.
+   - No debes usar este proyecto para acceso no autorizado a dispositivos de terceros, elusión de controles de seguridad, suplantación comercial, abuso automatizado ni ninguna actividad que viole las leyes aplicables o los términos de servicio del fabricante.
 
-3. **Account & Privacy Notice**
-   - HyperClix runs **no third-party cloud relay servers**. QR sign-in is initiated by the user directly with the upstream authentication endpoints, and resulting credentials/certificates are stored locally with restricted permissions. LAN, Bluetooth, and Wi-Fi Direct transfers occur directly between local devices.
-   - Signing in with a third-party client may trigger upstream risk controls or conflict with certain terms of service. You are solely responsible for evaluating and assuming any resulting account or compatibility risks.
+3. **Aviso de cuenta y privacidad**
+   - HyperClix **no opera servidores de retransmisión en la nube de terceros**. El inicio de sesión por QR lo inicia el usuario directamente con los endpoints de autenticación del fabricante, y las credenciales/certificados resultantes se almacenan localmente con permisos restringidos. Las transferencias por LAN, Bluetooth y Wi-Fi Direct ocurren directamente entre dispositivos locales.
+   - Iniciar sesión con un cliente de terceros puede activar controles de riesgo o entrar en conflicto con ciertos términos de servicio. Eres el único responsable de evaluar y asumir cualquier riesgo resultante.
 
-4. **No Warranty / Limitation of Liability**
-   - This software is provided **"AS-IS"** without warranty of any kind, express or implied, including but not limited to merchantability, fitness for a particular purpose, continued availability, or non-infringement. Upstream OS updates or protocol changes may break some or all features at any time.
-   - To the maximum extent permitted by applicable law, the authors and contributors shall not be liable for any direct, indirect, incidental, special, or consequential damages (including data loss, system issues, network disruption, or account restrictions) arising from the use or inability to use this software.
+4. **Sin garantía / Limitación de responsabilidad**
+   - Este software se proporciona **"TAL CUAL" (`AS-IS`)** sin garantía de ningún tipo, expresa o implícita. Las actualizaciones del sistema operativo o cambios de protocolo pueden interrumpir algunas o todas las funciones en cualquier momento.
+   - En la máxima medida permitida por la ley aplicable, los autores y colaboradores no serán responsables de ningún daño directo, indirecto, incidental, especial o consecuente derivado del uso o la imposibilidad de uso de este software.
 
-5. **Takedown / Rights-Holder Contact**
-   - If any trademark, copyright, or rights holder believes content in this repository infringes their rights, please contact us via GitHub Issues or [contact@zeroform.xyz](mailto:contact@zeroform.xyz) and we will review and address it promptly.
+5. **Retirada / Contacto para titulares de derechos**
+   - Si algún titular de marca o derechos de autor considera que algún contenido de este repositorio infringe sus derechos, por favor contáctanos mediante GitHub Issues o [contact@zeroform.xyz](mailto:contact@zeroform.xyz) para revisarlo y atenderlo de inmediato.
 
 ---
 
-## License
+## Licencia
 
-Licensed under the [MIT License](LICENSE).
+Licenciado bajo la [Licencia MIT](LICENSE).

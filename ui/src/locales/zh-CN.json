@@ -152,10 +152,6 @@
   "apps.searchPlaceholder": "筛选应用或输入包名回车打开…",
   "apps.loading": "正在加载手机应用…",
   "apps.empty": "暂无匹配应用",
-  "apps.recentTitle": "手机最近使用",
-  "apps.shortcutsTitle": "快捷启动",
-  "apps.pinApp": "保存快捷方式",
-  "apps.removeShortcut": "移除快捷方式",
 
   "files.dropzone": "点击选择文件或直接拖入窗口发送",
   "files.dropzoneToDevice": "点击选择文件或拖入窗口，发送到 {device}",

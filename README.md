@@ -25,6 +25,7 @@ Cambios y mejoras añadidas sobre el proyecto original [`ZeroFormStudio/HyperCli
 - **Accesos rápidos personalizables en *Pantalla y apps*:** además de las 4 apps recientes reportadas por HyperOS, incluye atajos precargados con iconos vectoriales y colores distintivos (WhatsApp, Telegram, Chrome, YouTube, Gmail, Settings, Camera, Spotify y JW Library) y la opción de guardar/quitar cualquier paquete personalizado.
 - **Compatibilidad probada:** **POCO F8 Ultra** (`4.0.2.0.XPMMIXM.D01`, Global, HyperOS 4, Android 17) sin modo desarrollador ni ADB, y soporte multidispositivo para tablets como **Redmi Pad 2 Pro**.
 - **Sonda experimental de notificaciones (`NotificationTrans`):** al conectar un dispositivo que anuncie `com.milink.service:NotificationTrans`, abre el canal y registra en `Registros` los paquetes recibidos para implementar el espejo completo de notificaciones en GNOME/KDE.
+- **Módulo opcional *Herramientas ADB* (estilo XiaomiADBFastbootTools):** permite **ocultar/deshabilitar, mostrar, desinstalar (`--user 0`) y restaurar** apps desde Linux por **Wi-Fi** (autocompleta la IP del teléfono conectado + emparejamiento Android 11+) o **USB**. Avisa claramente al entrar que requiere Modo Desarrollador; las funciones principales de HyperClix **siguen sin necesitar ADB**.
 
 <p align="center">
   <img src="docs/screenshots/screen-and-apps.jpg" alt="Duplicación de pantalla de HyperClix junto a una ventana independiente de app en Linux" width="100%" />

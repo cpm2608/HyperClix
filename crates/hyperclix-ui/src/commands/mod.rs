@@ -1,10 +1,12 @@
 //! Typed Tauri 2 commands bridging the React frontend to `hyperclixd` and `VideoServer`.
 
+mod adb;
 mod config;
 mod connection;
 mod features;
 mod viewer;
 
+pub(crate) use adb::*;
 pub(crate) use config::*;
 pub(crate) use connection::*;
 pub(crate) use features::*;

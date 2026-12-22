@@ -147,7 +147,7 @@ jobs:
           Architecture: ${DEB_ARCH}
           Installed-Size: ${INSTALLED_KB}
           Depends: ${SHLIBS_DEPS}
-          Recommends: bluez, iw, wpasupplicant, xdg-desktop-portal
+          Recommends: bluez, iw, wpasupplicant, xdg-desktop-portal, adb
           Maintainer: ZeroFormStudio <https://github.com/ZeroFormStudio/HyperClix>
           Homepage: https://github.com/cpm2608/HyperClix
           Description: Open-source Linux cross-device interconnect client
@@ -208,7 +208,7 @@ jobs:
           License:        MIT
           URL:            https://github.com/cpm2608/HyperClix
           AutoReqProv:    no
-          Recommends:     bluez, iw, wpa_supplicant, xdg-desktop-portal
+          Recommends:     bluez, iw, wpa_supplicant, xdg-desktop-portal, android-tools
 
           %description
           HyperClix provides LAN/BLE/Wi-Fi Direct connectivity, screen mirroring,

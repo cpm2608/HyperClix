@@ -14,6 +14,7 @@ import {
   SquareArrowOutUpRight,
   Terminal,
   Trash2,
+  Wrench,
   Zap,
 } from 'lucide-react';
 import {
@@ -31,6 +32,7 @@ export type NavTab =
   | 'files'
   | 'clipboard'
   | 'camera'
+  | 'adb'
   | 'settings'
   | 'logs';
 
@@ -96,6 +98,7 @@ export function Sidebar({
     { id: 'files', label: t('nav.files'), icon: FileUp },
     { id: 'clipboard', label: t('nav.clipboard'), icon: Clipboard },
     { id: 'camera', label: t('nav.camera'), icon: Camera },
+    { id: 'adb', label: t('nav.adb'), icon: Wrench },
   ];
 
   const activeRelay = selectedDeviceId ? relayByDevice[selectedDeviceId] : undefined;

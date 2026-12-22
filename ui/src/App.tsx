@@ -15,6 +15,7 @@ import { AppsView } from './views/AppsView';
 import { FilesView } from './views/FilesView';
 import { ClipboardView } from './views/ClipboardView';
 import { CameraView } from './views/CameraView';
+import { AdbView } from './views/AdbView';
 import { SettingsView } from './views/SettingsView';
 import { LogsView } from './views/LogsView';
 import { ViewerWindow } from './views/ViewerWindow';
@@ -397,6 +398,8 @@ function MainApp() {
           }}
         />
       )}
+
+      {activeTab === 'adb' && <AdbView selectedSession={activeSession} />}
 
       {activeTab === 'settings' && <SettingsView />}
 

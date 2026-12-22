@@ -62,6 +62,16 @@ export const api = {
   checkAppUpdate: () => invoke<UpdateCheckResult>('check_app_update'),
   installAppUpdate: () => invoke<string>('install_app_update'),
   restartApp: () => invoke<void>('restart_app'),
+  adbStatus: () => invoke<AdbStatusDto>('adb_status'),
+  adbPairWifi: (addr: string, code: string) => invoke<string>('adb_pair_wifi', { addr, code }),
+  adbConnectWifi: (addr: string) => invoke<string>('adb_connect_wifi', { addr }),
+  adbDisconnectWifi: (addr: string) => invoke<string>('adb_disconnect_wifi', { addr }),
+  adbListPackages: (serial: string) => invoke<AdbPackageDto[]>('adb_list_packages', { serial }),
+  adbPackageAction: (
+    serial: string,
+    pkg: string,
+    action: 'uninstall' | 'disable' | 'enable' | 'restore',
+  ) => invoke<string>('adb_package_action', { serial, package: pkg, action }),
   checkEnvironment: () => invoke<FullEnvCheck>('check_environment'),
   getLogsDir: () => invoke<string>('get_logs_dir'),
   getRecentLogs: () => invoke<LogEntryDto[]>('get_recent_logs'),
@@ -255,6 +265,21 @@ export const api = {
   dropFilesToScreen: (streamId: string, paths: string[], x: number, y: number) =>
     invoke<void>('drop_files_to_screen', { streamId, paths, x, y }),
   closeViewer: (streamId: string) => invoke<void>('close_viewer', { streamId }),
+};
+
+export type AdbDeviceDto = {
+  serial: string;
+  state: string;
+};
+
+export type AdbStatusDto = {
+  available: boolean;
+  devices: AdbDeviceDto[];
+};
+
+export type AdbPackageDto = {
+  package: string;
+  state: 'enabled' | 'disabled' | 'uninstalled';
 };
 
 export function formatBytes(bytes: number): string {

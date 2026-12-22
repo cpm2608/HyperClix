@@ -16,7 +16,7 @@ An independent, open-source Linux cross-device interconnect client compatible wi
 Cambios y mejoras añadidas sobre el proyecto original [`ZeroFormStudio/HyperClix`](https://github.com/ZeroFormStudio/HyperClix):
 
 - **Traducción completa al español (`es-ES.json`):** paridad total de claves (`324/324`) con `en-US.json` y `zh-CN.json`.
-- **Interfaz estilo macOS / HyperOS:** paleta y acentos azules (`#007aff` / `#0a84ff`), superficies más suaves en tema claro y oscuro, efecto vidrio esmerilado (`backdrop-filter`), esquinas redondeadas, barra de visor translúcida y controles de ventana tipo semáforo.
+- **Interfaz estilo macOS / HyperOS:** paleta y acentos azules (`#007aff` / `#0a84ff`), superficies más suaves en tema claro y oscuro, efecto vidrio esmerilado (`backdrop-filter`), esquinas redondeadas, barra de visor translúcida y controles de ventana sobrios acordes a GNOME/KDE.
 - **Integración mejorada con GNOME y KDE:** archivo `.desktop` actualizado con nombres/descripciones en español, `Keywords` para GNOME Overview y KDE KRunner, `X-GNOME-UsesNotifications=true` y categorías de escritorio completas.
 - **Empaquetado `.deb` y `.rpm` únicamente:** publicación automática en [GitHub Releases](https://github.com/cpm2608/HyperClix/releases) para **Ubuntu/Debian/derivados (`.deb`)** y **Fedora (`.rpm`)** en `x86_64` y `aarch64` (**sin Flatpak ni AppImage**).
 - **Aceleración por hardware NVIDIA NVDEC/CUDA:** fallback automático `VA-API → NVDEC/CUDA → Software (CPU)` para GPUs NVIDIA (ej. GeForce GTX 1660 SUPER).

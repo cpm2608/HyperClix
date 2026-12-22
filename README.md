@@ -8,6 +8,22 @@ An independent, open-source Linux cross-device interconnect client compatible wi
 > HyperClix is an independent open-source implementation with no official affiliation with Xiaomi Inc. and is under active development.
 > Currently tested on China ROM / CN Xiaomi accounts — Global & EEA ROM testers and feedback are very welcome!
 
+## Novedades de este fork (`cpm2608/HyperClix`)
+
+> [!NOTE]
+> **Uso de IA:** En el desarrollo, documentación y mantenimiento de este fork se ha utilizado asistencia de **Inteligencia Artificial (IA)**, siempre revisada y probada por el mantenedor.
+
+Cambios y mejoras añadidas sobre el proyecto original [`ZeroFormStudio/HyperClix`](https://github.com/ZeroFormStudio/HyperClix):
+
+- **Traducción completa al español (`es-ES.json`):** paridad total de claves (`324/324`) con `en-US.json` y `zh-CN.json`.
+- **Interfaz estilo macOS / HyperOS:** paleta y acentos azules (`#007aff` / `#0a84ff`), superficies más suaves en tema claro y oscuro, efecto vidrio esmerilado (`backdrop-filter`), esquinas redondeadas, barra de visor translúcida y controles de ventana tipo semáforo.
+- **Integración mejorada con GNOME y KDE:** archivo `.desktop` actualizado con nombres/descripciones en español, `Keywords` para GNOME Overview y KDE KRunner, `X-GNOME-UsesNotifications=true` y categorías de escritorio completas.
+- **Empaquetado `.deb` y `.rpm` únicamente:** publicación automática en [GitHub Releases](https://github.com/cpm2608/HyperClix/releases) para **Ubuntu/Debian/derivados (`.deb`)** y **Fedora (`.rpm`)** en `x86_64` y `aarch64` (**sin Flatpak ni AppImage**).
+- **Aceleración por hardware NVIDIA NVDEC/CUDA:** fallback automático `VA-API → NVDEC/CUDA → Software (CPU)` para GPUs NVIDIA (ej. GeForce GTX 1660 SUPER).
+- **Carpeta por defecto de recibidos `<Descargas>/Xiaomi`:** usa `$XDG_DOWNLOAD_DIR/Xiaomi` (`~/Descargas/Xiaomi` en español, `~/Downloads/Xiaomi` en inglés).
+- **Accesos rápidos personalizables en *Pantalla y apps*:** además de las 4 apps recientes reportadas por HyperOS, incluye atajos precargados (WhatsApp, Telegram, Chrome, YouTube, Gmail, Settings, Camera, Spotify) y la opción de guardar/quitar cualquier paquete personalizado.
+- **Compatibilidad probada:** **POCO F8 Ultra** (`4.0.2.0.XPMMIXM.D01`, Global, HyperOS 4, Android 17) sin modo desarrollador ni ADB, y soporte multidispositivo para tablets como **Redmi Pad 2 Pro**.
+
 <p align="center">
   <img src="docs/screenshots/screen-and-apps.jpg" alt="HyperClix screen mirroring alongside a standalone phone app window on Linux" width="100%" />
   <br />

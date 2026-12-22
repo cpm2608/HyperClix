@@ -288,7 +288,12 @@ jobs:
         run: |
           set -euo pipefail
           if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
-            echo "args=--latest --strip all" >> "$GITHUB_OUTPUT"
+            PREV_TAG="$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)"
+            if [[ -n "${PREV_TAG}" ]]; then
+              echo "args=${PREV_TAG}..${TAG} --tag ${TAG} --strip all" >> "$GITHUB_OUTPUT"
+            else
+              echo "args=--current --tag ${TAG} --strip all" >> "$GITHUB_OUTPUT"
+            fi
           else
             echo "args=--unreleased --tag ${TAG} --strip all" >> "$GITHUB_OUTPUT"
           fi

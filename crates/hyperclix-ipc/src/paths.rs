@@ -50,7 +50,9 @@ pub fn received_dir() -> PathBuf {
     if let Some(dir) = crate::flatpak::default_received_dir() {
         return dir;
     }
-    data_dir().join("received")
+    UserDirs::new()
+        .and_then(|u| u.download_dir().map(|d| d.join("Xiaomi")))
+        .unwrap_or_else(|| data_dir().join("received"))
 }
 
 pub fn clipboard_cache_dir() -> PathBuf {

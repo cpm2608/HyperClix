@@ -67,14 +67,38 @@ fn create_vaapi_device() -> Option<(*mut av::ffi::AVBufferRef, String)> {
     None
 }
 
-/// Probe whether Linux VA-API hardware video decoding can be initialized on this host.
+fn create_cuda_device() -> Option<(*mut av::ffi::AVBufferRef, &'static str, String)> {
+    let mut device: *mut av::ffi::AVBufferRef = std::ptr::null_mut();
+    let rc = unsafe {
+        av::ffi::av_hwdevice_ctx_create(
+            &mut device,
+            av::ffi::AVHWDeviceType::AV_HWDEVICE_TYPE_CUDA,
+            std::ptr::null(),
+            std::ptr::null_mut(),
+            0,
+        )
+    };
+    if rc == 0 && !device.is_null() {
+        return Some((device, "NVDEC/CUDA", "NVIDIA GPU".into()));
+    }
+    None
+}
+
+fn create_hw_device() -> Option<(*mut av::ffi::AVBufferRef, &'static str, String)> {
+    if let Some((device, label)) = create_vaapi_device() {
+        return Some((device, "VA-API", label));
+    }
+    create_cuda_device()
+}
+
+/// Probe whether Linux hardware video decoding (VA-API or NVIDIA NVDEC/CUDA) can be initialized on this host.
 pub fn probe_vaapi() -> Option<String> {
     let _ = av::init();
-    let (mut device, label) = create_vaapi_device()?;
+    let (mut device, backend, label) = create_hw_device()?;
     unsafe {
         av::ffi::av_buffer_unref(&mut device);
     }
-    Some(format!("VA-API ({label})"))
+    Some(format!("{backend} ({label})"))
 }
 
 unsafe extern "C" fn vaapi_get_format(
@@ -87,8 +111,11 @@ unsafe extern "C" fn vaapi_get_format(
     let mut cur = pix_fmts;
     let first = unsafe { *cur };
     while unsafe { *cur } != av::ffi::AVPixelFormat::AV_PIX_FMT_NONE {
-        if unsafe { *cur } == av::ffi::AVPixelFormat::AV_PIX_FMT_VAAPI {
-            return av::ffi::AVPixelFormat::AV_PIX_FMT_VAAPI;
+        let fmt = unsafe { *cur };
+        if fmt == av::ffi::AVPixelFormat::AV_PIX_FMT_VAAPI
+            || fmt == av::ffi::AVPixelFormat::AV_PIX_FMT_CUDA
+        {
+            return fmt;
         }
         cur = unsafe { cur.add(1) };
     }
@@ -134,14 +161,16 @@ fn open_video_decoder(
 ) -> Result<(av::codec::decoder::Video, Option<String>)> {
     let mut context = av::codec::context::Context::from_parameters(parameters.clone())
         .context("create video decoder context")?;
-    let vaapi_attached = if use_vaapi && let Some((mut hw_dev, hw_label)) = create_vaapi_device() {
+    let vaapi_attached = if use_vaapi
+        && let Some((mut hw_dev, hw_backend, hw_label)) = create_hw_device()
+    {
         unsafe {
             let raw_ctx = context.as_mut_ptr();
             (*raw_ctx).hw_device_ctx = av::ffi::av_buffer_ref(hw_dev);
             (*raw_ctx).get_format = Some(vaapi_get_format);
             av::ffi::av_buffer_unref(&mut hw_dev);
         }
-        Some(hw_label)
+        Some(format!("{hw_backend} ({hw_label})"))
     } else {
         None
     };
@@ -345,7 +374,10 @@ impl VideoPipeline {
         let is_key = self.frame.is_key();
         let frame_pts = self.frame.pts();
 
-        let (active_frame, used_hw) = if self.frame.format() == av::format::Pixel::VAAPI {
+        let fmt = self.frame.format();
+        let (active_frame, used_hw) = if fmt == av::format::Pixel::VAAPI
+            || fmt == av::format::Pixel::CUDA
+        {
             if let Err(transfer_rc) = transfer_vaapi_frame(&self.frame, &mut self.sw_frame) {
                 if self.vaapi_attached.is_some() {
                     self.fallback_sw(
@@ -355,7 +387,7 @@ impl VideoPipeline {
                     )?;
                     return Ok(false);
                 }
-                anyhow::bail!("VA-API hwframe transfer failed: {transfer_rc}");
+                anyhow::bail!("hwframe transfer failed: {transfer_rc}");
             }
             (&self.sw_frame, true)
         } else {
@@ -364,7 +396,13 @@ impl VideoPipeline {
 
         if self.first_video_frame {
             self.first_video_frame = false;
-            control.shared.lock().unwrap().stats.hw_decoder = used_hw.then(|| "VA-API".to_owned());
+            control.shared.lock().unwrap().stats.hw_decoder = used_hw.then(|| {
+                if fmt == av::format::Pixel::CUDA {
+                    "NVDEC/CUDA".to_owned()
+                } else {
+                    "VA-API".to_owned()
+                }
+            });
             tracing::info!(
                 "[media={:p}] first decoded video: {}x{} fmt={:?} hw={} pts={pts:?}",
                 Arc::as_ptr(control),

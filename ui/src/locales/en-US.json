@@ -27,6 +27,7 @@
   "common.theme.system": "System",
   "common.theme.light": "Light",
   "common.theme.dark": "Dark",
+  "common.theme.amoled": "AMOLED",
   "common.dir.incoming": "Phone → PC",
   "common.dir.outgoing": "PC → Phone",
 

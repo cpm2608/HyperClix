@@ -26,6 +26,7 @@ Cambios y mejoras añadidas sobre el proyecto original [`ZeroFormStudio/HyperCli
 - **Sonda experimental de notificaciones (`NotificationTrans`):** al conectar un dispositivo que anuncie `com.milink.service:NotificationTrans`, abre el canal y registra en `Registros` los paquetes recibidos para implementar el espejo completo de notificaciones en GNOME/KDE.
 - **Módulo opcional *Herramientas ADB* (estilo XiaomiADBFastbootTools):** permite **ocultar/deshabilitar, mostrar, desinstalar (`--user 0`) y restaurar** apps desde Linux por **Wi-Fi** (autocompleta la IP del teléfono conectado + emparejamiento Android 11+) o **USB**. Avisa claramente al entrar que requiere Modo Desarrollador; las funciones principales de HyperClix **siguen sin necesitar ADB**. `adb` / `android-tools` se incluyen como dependencia en los paquetes `.deb` y `.rpm`.
 - **Esquinas curvas de la ventana:** contenedor principal con `border-radius: 16px` y borde sutil sobre fondo transparente en GNOME y KDE.
+- **Tema AMOLED puro (`#000000`):** disponible en *Configuración → Tema* y en el asistente inicial (`Sistema / Claro / Oscuro / AMOLED`).
 - **Controles rápidos de volumen, hacer sonar y Buscar por GPS:** nueva tarjeta en *Resumen* con **subir/bajar volumen**, **silenciar/restaurar**, **hacer sonar teléfono** (vía ADB cuando está conectado) y acceso directo a **Buscar por GPS** en Xiaomi Cloud Find Device (`https://i.mi.com/find`).
 
 <p align="center">

@@ -27,6 +27,7 @@
   "common.theme.system": "跟随系统",
   "common.theme.light": "浅色",
   "common.theme.dark": "深色",
+  "common.theme.amoled": "AMOLED",
   "common.dir.incoming": "手机 → 电脑",
   "common.dir.outgoing": "电脑 → 手机",
 

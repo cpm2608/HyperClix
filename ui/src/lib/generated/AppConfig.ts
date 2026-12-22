@@ -5,7 +5,7 @@ export type AppConfig = { eula_accepted: boolean, onboarding_completed: boolean,
 /**
  * `"system"` | `"dark"` | `"light"`
  */
-theme: 'system' | 'dark' | 'light', 
+theme: 'system' | 'dark' | 'light' | 'amoled', 
 /**
  * Blur the translucent shell behind the sidebar and window chrome (Wayland).
  */

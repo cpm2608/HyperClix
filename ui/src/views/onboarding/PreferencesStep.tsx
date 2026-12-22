@@ -142,6 +142,7 @@ export function PreferencesStep({
                 ['system', t('common.theme.system')],
                 ['light', t('common.theme.light')],
                 ['dark', t('common.theme.dark')],
+                ['amoled', t('common.theme.amoled')],
               ] as const
             ).map(([val, label]) => (
               <button

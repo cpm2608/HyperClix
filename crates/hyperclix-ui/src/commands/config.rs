@@ -192,10 +192,10 @@ pub(crate) async fn check_app_update() -> Result<UpdateCheckResult, String> {
     })
 }
 
-fn select_update_asset<'a>(
-    assets: &'a [serde_json::Value],
+fn select_update_asset(
+    assets: &[serde_json::Value],
     use_rpm: bool,
-) -> Option<(&'a str, &'a str)> {
+) -> Option<(&str, &str)> {
     let arch = std::env::consts::ARCH;
     let suffix = match (use_rpm, arch) {
         (false, "x86_64") => "_amd64.deb",

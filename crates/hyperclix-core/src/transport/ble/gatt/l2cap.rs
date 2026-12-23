@@ -22,7 +22,8 @@ const AF_BLUETOOTH: libc::c_int = 31;
 const BTPROTO_L2CAP: libc::c_int = 0;
 const SOL_BLUETOOTH: libc::c_int = 274;
 const BT_SECURITY: libc::c_int = 4;
-const BT_SECURITY_LOW: u8 = 1;
+pub(super) const BT_SECURITY_LOW: u8 = 1;
+pub(super) const BT_SECURITY_MEDIUM: u8 = 2;
 const L2CAP_CID_ATT: u16 = 4;
 const BDADDR_LE_PUBLIC: u8 = 0x01;
 const BDADDR_LE_RANDOM: u8 = 0x02;
@@ -51,6 +52,14 @@ impl AttSocket {
         device: &BleDevice,
         deadline: tokio::time::Instant,
     ) -> Result<Self> {
+        Self::connect_with_security(device, deadline, BT_SECURITY_LOW).await
+    }
+
+    pub(super) async fn connect_with_security(
+        device: &BleDevice,
+        deadline: tokio::time::Instant,
+        security_level: u8,
+    ) -> Result<Self> {
         let peer_bdaddr = hyperclix_ipc::mac::parse_le(&device.address)
             .with_context(|| format!("invalid phone Bluetooth address {:?}", device.address))?;
         let peer_type = bdaddr_type(&device.address_type);
@@ -70,10 +79,19 @@ impl AttSocket {
                 !remaining.is_zero(),
                 "timed out connecting to phone BLE ATT"
             );
-            match connect_once(local_bdaddr, local_type, peer_bdaddr, peer_type, remaining).await {
+            match connect_once(
+                local_bdaddr,
+                local_type,
+                peer_bdaddr,
+                peer_type,
+                security_level,
+                remaining,
+            )
+            .await
+            {
                 Ok(fd) => {
                     tracing::info!(
-                        "[nearby] L2CAP ATT connected (no pairing): peer={} type={} paired={} attempt={attempt}",
+                        "[nearby] L2CAP ATT connected (security={security_level}): peer={} type={} paired={} attempt={attempt}",
                         device.address,
                         device.address_type,
                         device.paired,
@@ -387,6 +405,7 @@ async fn connect_once(
     local_type: u8,
     peer_bdaddr: [u8; 6],
     peer_type: u8,
+    security_level: u8,
     timeout: Duration,
 ) -> io::Result<AsyncFd<OwnedFd>> {
     let raw_fd = unsafe {
@@ -403,7 +422,7 @@ async fn connect_once(
 
     // Explicitly pin security to BT_SECURITY_LOW (unencrypted, no SMP pairing).
     let sec = BtSecurity {
-        level: BT_SECURITY_LOW,
+        level: security_level,
         key_size: 0,
     };
     let rc = unsafe {
@@ -417,7 +436,7 @@ async fn connect_once(
     };
     if rc < 0 {
         tracing::debug!(
-            "[nearby] setsockopt(BT_SECURITY_LOW) returned: {}",
+            "[nearby] setsockopt(BT_SECURITY={security_level}) returned: {}",
             io::Error::last_os_error()
         );
     }

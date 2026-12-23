@@ -5,7 +5,7 @@ use super::{
         ATT_ERROR_RSP, ATT_HANDLE_VALUE_IND, ATT_HANDLE_VALUE_NTF, ATT_WRITE_CMD, ATT_WRITE_REQ,
         ATT_WRITE_RSP, GattUuid, LyraHandles,
     },
-    l2cap::AttSocket,
+    l2cap::{AttSocket, BT_SECURITY_MEDIUM},
 };
 use crate::{
     Result,
@@ -63,14 +63,37 @@ pub struct BleSender {
     index: Arc<AsyncMutex<u16>>,
 }
 
+fn is_eacces(err: &anyhow::Error) -> bool {
+    err.chain().any(|cause| {
+        cause
+            .downcast_ref::<io::Error>()
+            .is_some_and(|e| e.raw_os_error() == Some(libc::EACCES))
+    })
+}
+
 impl BleChannel {
     pub async fn open(device: &BleDevice, timeout: Duration) -> Result<Self> {
         let deadline = tokio::time::Instant::now() + timeout;
         let setup = async {
-            let att = AttSocket::connect(device, deadline).await?;
+            let mut att = AttSocket::connect(device, deadline).await?;
             // Exchange MTU *before* subscribing to CCCD; the GATT server requires
             // MTU negotiation to complete before accepting CCCD writes.
-            let mtu = att.exchange_mtu().await?;
+            let mtu = match att.exchange_mtu().await {
+                Ok(mtu) => mtu,
+                Err(err) if is_eacces(&err) => {
+                    tracing::warn!(
+                        "[nearby] ATT exchange_mtu hit EACCES (os error 13) with BT_SECURITY_LOW on {}; retrying with BT_SECURITY_MEDIUM",
+                        device.address
+                    );
+                    drop(att);
+                    att = AttSocket::connect_with_security(device, deadline, BT_SECURITY_MEDIUM)
+                        .await?;
+                    att.exchange_mtu().await.with_context(|| {
+                        "BLE L2CAP ATT denied (EACCES) even with BT_SECURITY_MEDIUM; ensure the phone allows Interconnectivity or connect directly via LAN IP:port"
+                    })?
+                }
+                Err(err) => return Err(err),
+            };
             let services = att.discover_primary_services().await?;
             tracing::debug!(
                 "[nearby] discovered {} primary GATT services on {}",

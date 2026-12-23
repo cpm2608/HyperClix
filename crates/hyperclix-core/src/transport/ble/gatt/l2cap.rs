@@ -48,13 +48,6 @@ pub(super) struct AttSocket {
 }
 
 impl AttSocket {
-    pub(super) async fn connect(
-        device: &BleDevice,
-        deadline: tokio::time::Instant,
-    ) -> Result<Self> {
-        Self::connect_with_security(device, deadline, BT_SECURITY_LOW).await
-    }
-
     pub(super) async fn connect_with_security(
         device: &BleDevice,
         deadline: tokio::time::Instant,

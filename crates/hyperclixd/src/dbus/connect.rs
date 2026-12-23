@@ -15,10 +15,12 @@ use std::{collections::BTreeSet, net::Ipv4Addr, sync::Arc, time::Duration};
 use tokio::sync::{OwnedMutexGuard, watch};
 use zbus::fdo;
 
-const RECONNECT_RETRY_DELAYS: [Duration; 3] = [
+const RECONNECT_RETRY_DELAYS: [Duration; 5] = [
     Duration::from_secs(3),
-    Duration::from_secs(10),
-    Duration::from_secs(20),
+    Duration::from_secs(8),
+    Duration::from_secs(15),
+    Duration::from_secs(30),
+    Duration::from_secs(60),
 ];
 const RECONNECT_MDNS_TIMEOUT: Duration = Duration::from_secs(3);
 
@@ -640,6 +642,138 @@ impl HyperClixDaemon {
                 }
             }
         });
+    }
+
+    /// Background auto-reconnect after an unexpected session drop for a saved device
+    /// with `auto_connect` enabled. Does not run for manual `Disconnect` calls.
+    pub(crate) fn spawn_device_reconnect(&self, device_id: String) {
+        let daemon = self.clone();
+        tokio::spawn(async move {
+            let (mut stop_rx, mut shutdown_rx) = {
+                let st = daemon.state.lock().await;
+                (
+                    st.startup_reconnect_stop.subscribe(),
+                    st.shutdown_tx.subscribe(),
+                )
+            };
+            for (round, delay) in RECONNECT_RETRY_DELAYS.iter().enumerate() {
+                let Some((target, _)) = daemon.pending_device_reconnect_target(&device_id).await
+                else {
+                    return;
+                };
+                if round == 0 {
+                    tracing::info!(
+                        "[hyperclixd] auto-reconnect after disconnect scheduled for {} ({})",
+                        target.name,
+                        target.device_id
+                    );
+                }
+                let stopped = *stop_rx.borrow()
+                    || *shutdown_rx.borrow()
+                    || tokio::select! {
+                        biased;
+                        _ = stop_rx.wait_for(|s| *s) => true,
+                        _ = shutdown_rx.wait_for(|s| *s) => true,
+                        _ = tokio::time::sleep(*delay) => false,
+                    };
+                if stopped {
+                    return;
+                }
+                let Some((target, settings)) =
+                    daemon.pending_device_reconnect_target(&device_id).await
+                else {
+                    return;
+                };
+                let lan_ip = resolve_preferred_lan_ip(&settings);
+                let hint = lan_ip.parse::<Ipv4Addr>().map_or("", |_| lan_ip.as_str());
+                let discovered = Self::discover_lan_endpoints(hint, RECONNECT_MDNS_TIMEOUT)
+                    .await
+                    .unwrap_or_default();
+                if *stop_rx.borrow() || *shutdown_rx.borrow() {
+                    return;
+                }
+                let lan_target = find_matching_lan_endpoint(&discovered, &target)
+                    .map(|ep| (ep.local_ip.to_string(), ep.ip.to_string(), ep.port))
+                    .or_else(|| {
+                        let ip = target
+                            .lan_ip
+                            .as_deref()
+                            .map(str::trim)
+                            .filter(|s| !s.is_empty())?;
+                        let port = target.lan_port.filter(|&p| p != 0)?;
+                        Some((lan_ip.clone(), ip.to_owned(), port))
+                    });
+                if let Some((local, peer, port)) = lan_target
+                    && daemon
+                        .handle_connect_lan(
+                            &local,
+                            &peer,
+                            port,
+                            &settings.device_name,
+                            &settings.preferred_wifi_iface,
+                            ConnectOrigin::StartupReconnect,
+                        )
+                        .await
+                        .is_ok()
+                {
+                    tracing::info!(
+                        "[hyperclixd] auto-reconnect LAN succeeded for {} ({peer}:{port})",
+                        target.name
+                    );
+                    return;
+                }
+                if *stop_rx.borrow() || *shutdown_rx.borrow() {
+                    return;
+                }
+                let Some(ble) = target
+                    .ble_address
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                else {
+                    continue;
+                };
+                match daemon
+                    .handle_connect_ble_smart(
+                        ble,
+                        &lan_ip,
+                        &settings.device_name,
+                        &settings.preferred_wifi_iface,
+                        ConnectOrigin::StartupReconnect,
+                    )
+                    .await
+                {
+                    Ok(_) => {
+                        tracing::info!(
+                            "[hyperclixd] auto-reconnect BLE succeeded for {} ({ble})",
+                            target.name
+                        );
+                        return;
+                    }
+                    Err(err) => {
+                        tracing::info!(
+                            "[hyperclixd] auto-reconnect BLE ({}, {ble}) failed: {err}",
+                            target.name
+                        );
+                    }
+                }
+            }
+        });
+    }
+
+    async fn pending_device_reconnect_target(
+        &self,
+        device_id: &str,
+    ) -> Option<(SavedDeviceConfig, DaemonSettings)> {
+        let st = self.state.lock().await;
+        let account_id = st.account.as_ref().map(Account::account_key)?;
+        if st.sessions.contains_key(device_id) {
+            return None;
+        }
+        let target = st.settings.known_devices.iter().find(|dev| {
+            dev.device_id == device_id && dev.auto_connect && dev.account_id == account_id
+        })?;
+        Some((target.clone(), st.settings.clone()))
     }
 
     async fn pending_startup_targets(&self) -> Option<(Vec<SavedDeviceConfig>, DaemonSettings)> {

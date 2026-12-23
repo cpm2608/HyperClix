@@ -125,6 +125,7 @@ impl HyperClixDaemon {
                             let dev = device_id.clone();
                             tokio::spawn(async move {
                                 d.teardown_session_if(&dev, Some(my_generation)).await;
+                                d.spawn_device_reconnect(dev);
                             });
                         }
                         break;

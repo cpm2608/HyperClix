@@ -5,7 +5,7 @@ use super::{
         ATT_ERROR_RSP, ATT_HANDLE_VALUE_IND, ATT_HANDLE_VALUE_NTF, ATT_WRITE_CMD, ATT_WRITE_REQ,
         ATT_WRITE_RSP, GattUuid, LyraHandles,
     },
-    l2cap::{AttSocket, BT_SECURITY_MEDIUM},
+    l2cap::{AttSocket, BT_SECURITY_LOW, BT_SECURITY_MEDIUM},
 };
 use crate::{
     Result,
@@ -68,6 +68,101 @@ fn is_eacces(err: &anyhow::Error) -> bool {
         cause
             .downcast_ref::<io::Error>()
             .is_some_and(|e| e.raw_os_error() == Some(libc::EACCES))
+    }) || format!("{err:#}").contains("os error 13")
+}
+
+async fn setup_with_security(
+    device: &BleDevice,
+    deadline: tokio::time::Instant,
+    security_level: u8,
+) -> Result<BleChannel> {
+    let att = AttSocket::connect_with_security(device, deadline, security_level).await?;
+    // Exchange MTU *before* subscribing to CCCD; the GATT server requires
+    // MTU negotiation to complete before accepting CCCD writes.
+    let mtu = att.exchange_mtu().await?;
+    let services = att.discover_primary_services().await?;
+    tracing::debug!(
+        "[nearby] discovered {} primary GATT services on {}",
+        services.len(),
+        device.address
+    );
+
+    let mut handles = None;
+    // First inspect known Lyra service UUIDs (0xFCC0 / 0000fcc0-36a2-...),
+    // then fall back to remaining 128-bit services without touching values.
+    for svc in services.iter().filter(|s| s.uuid.is_lyra_service()) {
+        if let Some(found) = att.discover_lyra_in_service(svc).await? {
+            handles = Some(found);
+            break;
+        }
+    }
+    if handles.is_none() {
+        for svc in services
+            .iter()
+            .filter(|s| !s.uuid.is_lyra_service() && matches!(s.uuid, GattUuid::Uuid128(_)))
+        {
+            if let Some(found) = att.discover_lyra_in_service(svc).await? {
+                handles = Some(found);
+                break;
+            }
+        }
+    }
+    let handles =
+        handles.context("phone did not expose Lyra BLE write/notify characteristics")?;
+    let use_write_request = if handles.write_props & 0x08 != 0 {
+        true
+    } else if handles.write_props & 0x04 != 0 {
+        false
+    } else {
+        bail!(
+            "Lyra BLE write characteristic does not support write (props=0x{:02x})",
+            handles.write_props
+        );
+    };
+
+    // Subscribe notifications via CCCD (0x01 0x00).
+    att.write_request_sync(handles.cccd_handle, &[0x01, 0x00])
+        .await
+        .context("failed to subscribe to phone Lyra BLE notify characteristic")?;
+
+    let packet_size = usize::from(mtu.min(483)).saturating_sub(3);
+    ensure!(packet_size > 8, "negotiated ATT MTU ({mtu}) is too small");
+    tracing::info!(
+        "[nearby] Lyra BLE L2CAP ATT ready (security={security_level}): mtu={mtu} write=0x{:04x} notify=0x{:04x} cccd=0x{:04x} mode={}",
+        handles.write_handle,
+        handles.notify_handle,
+        handles.cccd_handle,
+        if use_write_request {
+            "request"
+        } else {
+            "command"
+        },
+    );
+
+    let (stop, stop_rx) = watch::channel(false);
+    let (write_tx, write_rx) = mpsc::channel::<WriteJob>(32);
+    let (incoming_tx, incoming_rx) = mpsc::unbounded_channel();
+    tokio::spawn(run_att_pump(
+        att,
+        handles,
+        use_write_request,
+        write_rx,
+        incoming_tx,
+        stop_rx,
+    ));
+
+    let lease = Arc::new(Lease {
+        stop,
+        closed: AtomicBool::new(false),
+    });
+    Ok(BleChannel {
+        sender: BleSender {
+            lease,
+            writes: write_tx,
+            packet_size,
+            index: Arc::new(AsyncMutex::new(u16::MAX)),
+        },
+        incoming: incoming_rx,
     })
 }
 
@@ -75,109 +170,21 @@ impl BleChannel {
     pub async fn open(device: &BleDevice, timeout: Duration) -> Result<Self> {
         let deadline = tokio::time::Instant::now() + timeout;
         let setup = async {
-            let mut att = AttSocket::connect(device, deadline).await?;
-            // Exchange MTU *before* subscribing to CCCD; the GATT server requires
-            // MTU negotiation to complete before accepting CCCD writes.
-            let mtu = match att.exchange_mtu().await {
-                Ok(mtu) => mtu,
+            match setup_with_security(device, deadline, BT_SECURITY_LOW).await {
+                Ok(ch) => Ok(ch),
                 Err(err) if is_eacces(&err) => {
                     tracing::warn!(
-                        "[nearby] ATT exchange_mtu hit EACCES (os error 13) with BT_SECURITY_LOW on {}; retrying with BT_SECURITY_MEDIUM",
+                        "[nearby] BLE ATT setup hit EACCES (os error 13) with BT_SECURITY_LOW on {}: {err:#}; retrying with BT_SECURITY_MEDIUM",
                         device.address
                     );
-                    drop(att);
-                    att = AttSocket::connect_with_security(device, deadline, BT_SECURITY_MEDIUM)
-                        .await?;
-                    att.exchange_mtu().await.with_context(|| {
-                        "BLE L2CAP ATT denied (EACCES) even with BT_SECURITY_MEDIUM; ensure the phone allows Interconnectivity or connect directly via LAN IP:port"
-                    })?
+                    setup_with_security(device, deadline, BT_SECURITY_MEDIUM)
+                        .await
+                        .with_context(|| {
+                            "BLE L2CAP ATT denied (EACCES) even with BT_SECURITY_MEDIUM; ensure no other PC is holding the BLE session or connect directly via LAN IP:port"
+                        })
                 }
-                Err(err) => return Err(err),
-            };
-            let services = att.discover_primary_services().await?;
-            tracing::debug!(
-                "[nearby] discovered {} primary GATT services on {}",
-                services.len(),
-                device.address
-            );
-
-            let mut handles = None;
-            // First inspect known Lyra service UUIDs (0xFCC0 / 0000fcc0-36a2-...),
-            // then fall back to remaining 128-bit services without touching values.
-            for svc in services.iter().filter(|s| s.uuid.is_lyra_service()) {
-                if let Some(found) = att.discover_lyra_in_service(svc).await? {
-                    handles = Some(found);
-                    break;
-                }
+                Err(err) => Err(err),
             }
-            if handles.is_none() {
-                for svc in services
-                    .iter()
-                    .filter(|s| !s.uuid.is_lyra_service() && matches!(s.uuid, GattUuid::Uuid128(_)))
-                {
-                    if let Some(found) = att.discover_lyra_in_service(svc).await? {
-                        handles = Some(found);
-                        break;
-                    }
-                }
-            }
-            let handles =
-                handles.context("phone did not expose Lyra BLE write/notify characteristics")?;
-            let use_write_request = if handles.write_props & 0x08 != 0 {
-                true
-            } else if handles.write_props & 0x04 != 0 {
-                false
-            } else {
-                bail!(
-                    "Lyra BLE write characteristic does not support write (props=0x{:02x})",
-                    handles.write_props
-                );
-            };
-
-            // Subscribe notifications via CCCD (0x01 0x00) without encryption.
-            att.write_request_sync(handles.cccd_handle, &[0x01, 0x00])
-                .await
-                .context("failed to subscribe to phone Lyra BLE notify characteristic")?;
-
-            let packet_size = usize::from(mtu.min(483)).saturating_sub(3);
-            ensure!(packet_size > 8, "negotiated ATT MTU ({mtu}) is too small");
-            tracing::info!(
-                "[nearby] Lyra BLE L2CAP ATT ready (no pairing): mtu={mtu} write=0x{:04x} notify=0x{:04x} cccd=0x{:04x} mode={}",
-                handles.write_handle,
-                handles.notify_handle,
-                handles.cccd_handle,
-                if use_write_request {
-                    "request"
-                } else {
-                    "command"
-                },
-            );
-
-            let (stop, stop_rx) = watch::channel(false);
-            let (write_tx, write_rx) = mpsc::channel::<WriteJob>(32);
-            let (incoming_tx, incoming_rx) = mpsc::unbounded_channel();
-            tokio::spawn(run_att_pump(
-                att,
-                handles,
-                use_write_request,
-                write_rx,
-                incoming_tx,
-                stop_rx,
-            ));
-
-            let lease = Arc::new(Lease {
-                stop,
-                closed: AtomicBool::new(false),
-            });
-            Ok::<_, anyhow::Error>(Self {
-                sender: BleSender {
-                    lease,
-                    writes: write_tx,
-                    packet_size,
-                    index: Arc::new(AsyncMutex::new(u16::MAX)),
-                },
-                incoming: incoming_rx,
-            })
         };
 
         tokio::time::timeout(timeout, setup)

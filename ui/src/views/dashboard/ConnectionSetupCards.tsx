@@ -269,31 +269,29 @@ export function ConnectionSetupCards({
             />
           </div>
 
-          {debugMode && (
-            <div>
-              <div className="text-[11px] mb-1" style={{ color: 'var(--hc-text-subtle)' }}>
-                {t('dashboard.manualHost')}
-              </div>
-              <div className="flex gap-1.5">
-                <input
-                  value={manualHost}
-                  onChange={(e) => setManualHost(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleManualConnect()}
-                  placeholder="192.168.1.x:34886"
-                  className="ln-sub flex-1 px-2 py-1.5 text-xs font-mono outline-none min-w-0"
-                  style={{ color: 'var(--hc-text)' }}
-                />
-                <button
-                  type="button"
-                  disabled={!manualHost.trim()}
-                  onClick={handleManualConnect}
-                  className="ln-btn-sec px-2.5 py-1.5 text-xs shrink-0"
-                >
-                  {t('dashboard.directConnect')}
-                </button>
-              </div>
+          <div>
+            <div className="text-[11px] mb-1" style={{ color: 'var(--hc-text-subtle)' }}>
+              {t('dashboard.manualHost')}
             </div>
-          )}
+            <div className="flex gap-1.5">
+              <input
+                value={manualHost}
+                onChange={(e) => setManualHost(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleManualConnect()}
+                placeholder="192.168.1.x:59934"
+                className="ln-sub flex-1 px-2 py-1.5 text-xs font-mono outline-none min-w-0"
+                style={{ color: 'var(--hc-text)' }}
+              />
+              <button
+                type="button"
+                disabled={!manualHost.trim()}
+                onClick={handleManualConnect}
+                className="ln-btn-sec px-2.5 py-1.5 text-xs shrink-0"
+              >
+                {t('dashboard.directConnect')}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </>

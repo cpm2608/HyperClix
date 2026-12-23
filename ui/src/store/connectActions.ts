@@ -183,16 +183,45 @@ export function createConnectActions(deps: ConnectStoreDeps) {
       const targetKey = `saved:${saved.device_id}`;
       await runConnect(
         targetKey,
-        () =>
-          api.connectDevice({
-            target_key: targetKey,
-            local_ip: deps.getSelectedLanIp(),
-            lan_ip: saved.lan_ip,
-            lan_port: saved.lan_port,
-            ble_address: saved.ble_address,
-            device_name: cur.device_name,
-            wifi_iface: deps.getSelectedWifi(),
-          }),
+        async () => {
+          try {
+            return await api.connectDevice({
+              target_key: targetKey,
+              local_ip: deps.getSelectedLanIp(),
+              lan_ip: saved.lan_ip,
+              lan_port: saved.lan_port,
+              ble_address: saved.ble_address,
+              device_name: cur.device_name,
+              wifi_iface: deps.getSelectedWifi(),
+            });
+          } catch (err) {
+            const msg = String(err).toLowerCase();
+            if (!msg.includes('timed out') && !msg.includes('not in cache')) {
+              throw err;
+            }
+            // Saved random BLE MAC may have rotated; scan for a fresh same-account match.
+            const found = await api.scanBle(6);
+            const oldMac = (saved.ble_address ?? '').toLowerCase();
+            const fresh = found.find(
+              (d) =>
+                d.same_account === true &&
+                d.device_type === saved.device_type &&
+                d.address.toLowerCase() !== oldMac,
+            );
+            if (!fresh) {
+              throw err;
+            }
+            return await api.connectDevice({
+              target_key: targetKey,
+              local_ip: deps.getSelectedLanIp(),
+              lan_ip: null,
+              lan_port: null,
+              ble_address: fresh.address,
+              device_name: cur.device_name,
+              wifi_iface: deps.getSelectedWifi(),
+            });
+          }
+        },
         {
           onError: (err, cancelled) => {
             if (!cancelled) {

@@ -55,12 +55,12 @@ pub fn runtime_lock_path() -> Option<PathBuf> {
     Some(runtime.join("app").join(id).join("hyperclix-ui.lock"))
 }
 
-/// Default MiShare receive directory inside Flatpak (`$XDG_DOWNLOAD_DIR/HyperClix`).
+/// Default MiShare receive directory inside Flatpak (`$XDG_DOWNLOAD_DIR/Xiaomi`).
 pub fn default_received_dir() -> Option<PathBuf> {
     if !is_sandboxed() {
         return None;
     }
-    UserDirs::new().and_then(|u| u.download_dir().map(|d| d.join("HyperClix")))
+    UserDirs::new().and_then(|u| u.download_dir().map(|d| d.join("Xiaomi")))
 }
 
 fn next_token(prefix: &str) -> String {

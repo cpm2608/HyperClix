@@ -82,7 +82,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            pkg-config protobuf-compiler libclang-dev dpkg-dev rpm \
+            pkg-config protobuf-compiler libclang-dev dpkg-dev \
             libssl-dev libasound2-dev libpipewire-0.3-dev \
             libavcodec-dev libavformat-dev libavutil-dev \
             libswscale-dev libswresample-dev \
@@ -110,11 +110,10 @@ jobs:
       - name: Build release binaries
         run: cargo build --workspace --release --bins
 
-      - name: Package .deb and .rpm artifacts
+      - name: Package .deb artifact
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
           DEB_ARCH: ${{ matrix.deb_arch }}
-          TAR_ARCH: ${{ matrix.tar_arch }}
         run: |
           set -euo pipefail
           rm -rf dist stage
@@ -189,12 +188,71 @@ jobs:
           chmod 0755 "$DEB_ROOT/DEBIAN/postrm"
 
           dpkg-deb --root-owner-group --build "$DEB_ROOT" "dist/hyperclix_${VERSION}_${DEB_ARCH}.deb"
+          ls -lh dist/
 
-          # 2. Build .rpm package from the same staged layout (no Flatpak/AppImage)
+      - name: Upload .deb release artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-deb-${{ matrix.tar_arch }}
+          path: dist/*.deb
+          if-no-files-found: error
+
+  build-rpm:
+    name: Build Fedora 45 ${{ matrix.tar_arch }} RPM
+    needs: prepare
+    runs-on: ${{ matrix.runner }}
+    container:
+      image: fedora:45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            tar_arch: x86_64
+          - runner: ubuntu-24.04-arm
+            tar_arch: aarch64
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Fedora 45 build dependencies
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            gcc gcc-c++ make pkgconf-pkg-config git curl tar rpm-build \
+            protobuf-compiler clang-devel openssl-devel alsa-lib-devel \
+            pipewire-devel ffmpeg-free-devel webkit2gtk4.1-devel \
+            gtk3-devel librsvg2-devel nodejs npm
+
+      - name: Install pnpm
+        run: npm install -g pnpm@10
+
+      - name: Build frontend assets
+        run: pnpm --dir ui install --frozen-lockfile && pnpm --dir ui build
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: fedora45-${{ matrix.tar_arch }}
+
+      - name: Build release binaries
+        run: cargo build --workspace --release --bins
+
+      - name: Package native .rpm artifact
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          TAR_ARCH: ${{ matrix.tar_arch }}
+        run: |
+          set -euo pipefail
+          rm -rf dist stage
+          mkdir -p dist
+
+          STAGE_ROOT="$(pwd)/stage/root"
+          DESTDIR="$STAGE_ROOT" BIN_DIR="$(pwd)/target/release" bash packaging/install.sh
+
           RPM_TOP="$(pwd)/stage/rpmbuild"
           mkdir -p "$RPM_TOP"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
           RPM_FILELIST="$RPM_TOP/files.list"
-          (cd "$DEB_ROOT" && find usr -mindepth 1 \( -type f -o -type l \) | sed 's|^|/|' | sort) > "$RPM_FILELIST"
+          (cd "$STAGE_ROOT" && find usr -mindepth 1 \( -type f -o -type l \) | sed 's|^|/|' | sort) > "$RPM_FILELIST"
 
           cat > "$RPM_TOP/SPECS/hyperclix.spec" <<EOF
           %define debug_package %{nil}
@@ -207,7 +265,6 @@ jobs:
           Summary:        Open-source Linux cross-device interconnect client (Xiaomi HyperConnect / Lyra)
           License:        MIT
           URL:            https://github.com/cpm2608/HyperClix
-          AutoReqProv:    no
           Requires:       android-tools
           Recommends:     bluez, iw, wpa_supplicant, xdg-desktop-portal
 
@@ -219,7 +276,7 @@ jobs:
           %install
           rm -rf %{buildroot}
           mkdir -p %{buildroot}
-          cp -a "${DEB_ROOT}/usr" %{buildroot}/usr
+          cp -a "${STAGE_ROOT}/usr" %{buildroot}/usr
 
           %post
           systemd-sysusers /usr/lib/sysusers.d/hyperclix-p2p.conf 2>/dev/null || true
@@ -250,18 +307,16 @@ jobs:
           find "$RPM_TOP/RPMS" -name '*.rpm' -exec cp {} dist/ \;
           ls -lh dist/
 
-      - name: Upload release artifacts
+      - name: Upload .rpm release artifact
         uses: actions/upload-artifact@v7
         with:
-          name: release-${{ matrix.tar_arch }}
-          path: |
-            dist/*.deb
-            dist/*.rpm
+          name: release-rpm-${{ matrix.tar_arch }}
+          path: dist/*.rpm
           if-no-files-found: error
 
   publish:
     name: Publish GitHub Release
-    needs: [prepare, build]
+    needs: [prepare, build, build-rpm]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
